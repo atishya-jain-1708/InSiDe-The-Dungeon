@@ -15,6 +15,7 @@ public class PlayerMovement : MonoBehaviour
     [Header("Double Jump")]
     [SerializeField] private float airJumpForce = 12f;     // usually a bit weaker than the ground jump
     [SerializeField] private float landingBufferDistance = 0.25f; // near the ground, a press waits for landing instead of using the air jump
+    [SerializeField] private GameObject doubleJumpDustPrefab;
 
     [Header("Dash")]
     [SerializeField] private float dashSpeed = 20f;        // speed during the dash
@@ -32,6 +33,7 @@ public class PlayerMovement : MonoBehaviour
     [SerializeField] private LayerMask groundLayer;
 
     private Rigidbody2D rb;
+    private Animator anim;
     private float defaultGravityScale;
     private float moveInput;
     private bool isGrounded;
@@ -51,6 +53,7 @@ public class PlayerMovement : MonoBehaviour
     void Awake()
     {
         rb = GetComponent<Rigidbody2D>();
+        anim = GetComponent<Animator>();
         rb.freezeRotation = true;
         defaultGravityScale = rb.gravityScale;
         airJumpAvailable = true;
@@ -60,6 +63,23 @@ public class PlayerMovement : MonoBehaviour
     void Update()
     {
         moveInput = Input.GetAxisRaw("Horizontal");
+        anim.SetFloat("Speed", Mathf.Abs(rb.linearVelocity.x));
+
+        anim.SetBool("isGrounded", isGrounded);
+        anim.SetFloat("yVelocity", rb.linearVelocity.y);
+
+        Vector3 scale = transform.localScale;
+
+        if (moveInput > 0) // Facing right
+        {
+            scale.x = Mathf.Abs(scale.x);
+        }
+        else if (moveInput < 0) // Facing left
+        {
+            scale.x = -Mathf.Abs(scale.x);
+        }
+
+transform.localScale = scale;
 
         // Remember which way the player last moved, so a dash with no key held still has a direction
         if (moveInput != 0f)
@@ -91,6 +111,7 @@ public class PlayerMovement : MonoBehaviour
             coyoteCounter = coyoteTime;
             airJumpAvailable = true;
             dashAvailable = true;
+            transform.rotation = Quaternion.identity;
         }
         else
         {
@@ -142,6 +163,12 @@ public class PlayerMovement : MonoBehaviour
                 Jump(airJumpForce);
                 airJumpAvailable = false;
                 jumpBufferCounter = 0f;
+
+                anim.SetTrigger("DoubleJump");
+                if (doubleJumpDustPrefab != null)
+                {
+                    Instantiate(doubleJumpDustPrefab, groundCheck.position, Quaternion.identity);
+                }
             }
             // Otherwise the press stays buffered and fires on landing
         }
