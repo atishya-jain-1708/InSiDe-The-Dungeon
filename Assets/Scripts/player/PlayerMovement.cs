@@ -5,6 +5,9 @@ public class PlayerMovement : MonoBehaviour
 {
     [Header("Movement")]
     [SerializeField] private float moveSpeed = 7f;
+    [SerializeField] private Vector2 knockbackForce = new Vector2(8f, 10f);
+    [SerializeField] private float knockbackDuration = 0.2f;
+    private float knockbackCounter;
 
     [Header("Jump")]
     [SerializeField] private float jumpForce = 14f;
@@ -18,6 +21,8 @@ public class PlayerMovement : MonoBehaviour
     [SerializeField] private GameObject doubleJumpDustPrefab;
 
     [Header("Dash")]
+    [SerializeField] private GameObject airDashWindPrefab;
+    [SerializeField] private Transform dashWindPoint;
     [SerializeField] private float dashSpeed = 20f;        // speed during the dash
     [SerializeField] private float dashDuration = 0.15f;   // how long the dash lasts (speed x duration = distance)
     [SerializeField] private float dashCooldown = 0.5f;    // wait time before the next dash can start
@@ -65,6 +70,11 @@ public class PlayerMovement : MonoBehaviour
         moveInput = Input.GetAxisRaw("Horizontal");
         anim.SetFloat("Speed", Mathf.Abs(rb.linearVelocity.x));
 
+        if (Input.GetButtonUp("Jump") && rb.linearVelocity.y > 0f && knockbackCounter <= 0f)
+        {
+            rb.linearVelocity = new Vector2(rb.linearVelocity.x, rb.linearVelocity.y * 0.5f);
+        }
+
         anim.SetBool("isGrounded", isGrounded);
         anim.SetFloat("yVelocity", rb.linearVelocity.y);
 
@@ -79,7 +89,7 @@ public class PlayerMovement : MonoBehaviour
             scale.x = -Mathf.Abs(scale.x);
         }
 
-transform.localScale = scale;
+        transform.localScale = scale;
 
         // Remember which way the player last moved, so a dash with no key held still has a direction
         if (moveInput != 0f)
@@ -123,6 +133,12 @@ transform.localScale = scale;
         dashBufferCounter -= Time.fixedDeltaTime;
         dashCooldownCounter -= Time.fixedDeltaTime;
 
+        if (knockbackCounter > 0f)
+        {
+            knockbackCounter -= Time.fixedDeltaTime;
+            return;
+        }
+
         // 4. Start a dash
         if (!isDashing && dashBufferCounter > 0f && dashAvailable && dashCooldownCounter <= 0f)
         {
@@ -156,6 +172,7 @@ transform.localScale = scale;
                 Jump(jumpForce);
                 coyoteCounter = 0f;
                 jumpBufferCounter = 0f;
+                anim.SetBool("hasDoubleJumped", false);
             }
             else if (airJumpAvailable && !IsLandingSoon())
             {
@@ -165,6 +182,12 @@ transform.localScale = scale;
                 jumpBufferCounter = 0f;
 
                 anim.SetTrigger("DoubleJump");
+                anim.SetBool("hasDoubleJumped", true);
+
+                if (isGrounded)
+                {
+                    anim.SetBool("hasDoubleJumped", false);
+                }
                 if (doubleJumpDustPrefab != null)
                 {
                     Instantiate(doubleJumpDustPrefab, groundCheck.position, Quaternion.identity);
@@ -196,6 +219,18 @@ transform.localScale = scale;
         dashBufferCounter = 0f;
         dashDirection = facingDirection;
 
+        anim.SetBool("isDashing", true);
+
+    // Spawn wind-burst behind the character when air-dashing
+        if (airDashWindPrefab != null)
+        {
+        Vector3 spawnPos = dashWindPoint != null ? dashWindPoint.position : transform.position;
+        GameObject wind = Instantiate(airDashWindPrefab, spawnPos, Quaternion.identity);
+        Vector3 windScale = wind.transform.localScale;
+        windScale.x = Mathf.Abs(windScale.x) * dashDirection;
+        wind.transform.localScale = windScale;
+        }
+
         rb.gravityScale = 0f; // no falling during the dash, so it travels in a straight line
         rb.linearVelocity = new Vector2(dashDirection * dashSpeed, 0f);
     }
@@ -203,9 +238,20 @@ transform.localScale = scale;
     private void EndDash()
     {
         isDashing = false;
+        anim.SetBool("isDashing", false);
 
         // Stop cleanly: keep walking speed if a direction is held, and start with no vertical speed
-        rb.linearVelocity = new Vector2(moveInput * moveSpeed, 0f);
+        float exitSpeed = Mathf.Max(Mathf.Abs(moveInput * moveSpeed), dashSpeed * 0.45f);
+        rb.linearVelocity = new Vector2(dashDirection * exitSpeed, 0f);
+    }
+
+    public void ApplyKnockback(float direction)
+    {
+        isDashing = false;
+        anim.SetBool("isDashing", false);
+        knockbackCounter = knockbackDuration;
+        rb.linearVelocity = Vector2.zero;
+        rb.linearVelocity = new Vector2(direction * knockbackForce.x, knockbackForce.y);
     }
 
     // Setting the velocity directly (instead of adding force) cancels any downward speed,
