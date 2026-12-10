@@ -21,6 +21,7 @@ public class PlayerMovement : MonoBehaviour
     [SerializeField] private GameObject doubleJumpDustPrefab;
 
     [Header("Dash")]
+    [SerializeField] private float dashExitTime = 0.1f;
     [SerializeField] private GameObject airDashWindPrefab;
     [SerializeField] private Transform dashWindPoint;
     [SerializeField] private float dashSpeed = 20f;        // speed during the dash
@@ -40,6 +41,7 @@ public class PlayerMovement : MonoBehaviour
     private Rigidbody2D rb;
     private Animator anim;
     private float defaultGravityScale;
+    private float dashExitCounter;
     private float moveInput;
     private bool isGrounded;
     private float coyoteCounter;
@@ -69,11 +71,6 @@ public class PlayerMovement : MonoBehaviour
     {
         moveInput = Input.GetAxisRaw("Horizontal");
         anim.SetFloat("Speed", Mathf.Abs(rb.linearVelocity.x));
-
-        if (Input.GetButtonUp("Jump") && rb.linearVelocity.y > 0f && knockbackCounter <= 0f)
-        {
-            rb.linearVelocity = new Vector2(rb.linearVelocity.x, rb.linearVelocity.y * 0.5f);
-        }
 
         anim.SetBool("isGrounded", isGrounded);
         anim.SetFloat("yVelocity", rb.linearVelocity.y);
@@ -162,6 +159,11 @@ public class PlayerMovement : MonoBehaviour
 
         // 6. Horizontal movement
         rb.linearVelocity = new Vector2(moveInput * moveSpeed, rb.linearVelocity.y);
+        
+        if (dashExitCounter > 0f)
+            dashExitCounter -= Time.fixedDeltaTime;   // keep the dash momentum for a moment
+        else
+            rb.linearVelocity = new Vector2(moveInput * moveSpeed, rb.linearVelocity.y);
 
         // 7. Jumping
         if (jumpBufferCounter > 0f)
@@ -237,6 +239,7 @@ public class PlayerMovement : MonoBehaviour
 
     private void EndDash()
     {
+        dashExitCounter = dashExitTime;
         isDashing = false;
         anim.SetBool("isDashing", false);
 
@@ -247,6 +250,9 @@ public class PlayerMovement : MonoBehaviour
 
     public void ApplyKnockback(float direction)
     {
+        rb.gravityScale = defaultGravityScale;
+        dashExitCounter = 0f;
+        jumpReleased = false;
         isDashing = false;
         anim.SetBool("isDashing", false);
         knockbackCounter = knockbackDuration;
