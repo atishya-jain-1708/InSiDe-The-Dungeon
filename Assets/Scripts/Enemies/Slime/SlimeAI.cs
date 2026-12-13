@@ -45,6 +45,7 @@ public class SlimeAI : MonoBehaviour
     private float defaultGravity;
     private float startX;
     private float startY;
+    private bool homeHeightSet;
     private float leftPoint;
     private float rightPoint;
 
@@ -102,10 +103,21 @@ public class SlimeAI : MonoBehaviour
 
     void FixedUpdate()
     {
+        // The home height is where the Slime first stands on the ground, not where it was placed in the scene.
+        // Otherwise a Slime placed a bit above (or inside) the floor would count as "below home" forever.
+        if (!homeHeightSet && IsGrounded())
+        {
+            startY = rb.position.y;
+            homeHeightSet = true;
+        }
+
         UpdateState();
 
 #if UNITY_EDITOR
-        debugStatus = state + (isClimbing ? " + climbing" : "") + (vaultTimer > 0f ? " + stepping onto ledge" : "");
+        debugStatus = state + (isClimbing ? " + climbing" : "") + (vaultTimer > 0f ? " + stepping onto ledge" : "")
+            + " | vel " + rb.linearVelocity.x.ToString("F1") + ", " + rb.linearVelocity.y.ToString("F1")
+            + " | x " + rb.position.x.ToString("F1") + " (patrol " + leftPoint.ToString("F1") + " to " + rightPoint.ToString("F1") + ")"
+            + " | y " + rb.position.y.ToString("F1") + " (home " + startY.ToString("F1") + ")";
 #endif
 
         if (isClimbing)
@@ -187,8 +199,10 @@ public class SlimeAI : MonoBehaviour
                 return Mathf.Abs(dx) < StopDistance ? 0f : Mathf.Sign(dx);
 
             case State.Return:
-                if (x < leftPoint) return 1f;
-                if (x > rightPoint) return -1f;
+                // Remember the inward direction as well, otherwise the stale direction pushes the Slime
+                // back out as soon as it enters the range, and it jitters on the edge forever
+                if (x < leftPoint) { patrolDirection = 1f; return 1f; }
+                if (x > rightPoint) { patrolDirection = -1f; return -1f; }
 
                 // Inside the patrol range but still below home: walk back and forth
                 // so the Slime runs into a wall it can climb (so it must NOT turn at walls here)
