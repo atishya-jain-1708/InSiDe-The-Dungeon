@@ -20,22 +20,31 @@ public class SlimeAI : MonoBehaviour
     [SerializeField] private float climbSpeed = 2.5f;
 
     [Header("Climbing")]
+    [SerializeField] private Collider2D bodyCollider;          // optional: the solid body collider (found automatically if empty)
     [SerializeField] private LayerMask groundLayer;            // ground and walls (the Slime itself must NOT be on this layer)
     [SerializeField] private float wallCheckDistance = 0.1f;   // how close a wall must be to count as touching
-    [SerializeField] private float climbTriggerHeight = 1f;    // the player must be at least this much higher before the Slime climbs
+    [SerializeField] private float climbTriggerHeight = 1f;    // the target (player or home) must be at least this much higher before the Slime climbs
+    [SerializeField] private float ledgeClearance = 0.2f;      // after the wall ends, keeps climbing this much further so the Slime is fully above the edge
     [SerializeField] private float ledgeVaultTime = 0.3f;      // walks forward this long after reaching the top, to get onto the platform
+
+    [Header("Returning Home")]
+    [Tooltip("The Slime counts as home once it is inside the patrol range and no more than this far below its starting height")]
+    [SerializeField] private float homeHeightTolerance = 1f;
+
+    [Header("Debug (shows what the Slime is doing while the game runs)")]
+    [SerializeField] private string debugStatus;
 
     private const float StopDistance = 0.1f;   // closer than this to the player (on X), the Slime stops moving
     private const float WallStickSpeed = 1f;   // small push into the wall so the Slime stays against it
 
     private Rigidbody2D rb;
     private Collider2D col;
-    [SerializeField] private Collider2D bodyCollider;
     private SpriteRenderer sr;
     private Transform player;
 
     private float defaultGravity;
     private float startX;
+    private float startY;
     private float leftPoint;
     private float rightPoint;
 
@@ -47,16 +56,34 @@ public class SlimeAI : MonoBehaviour
     private float climbGraceTimer;
     private float vaultTimer;
     private float vaultDir;
+    private float topOutTimer = -1f;   // counts down the extra climbing after the wall ends (-1 = wall still there)
 
     void Start()
     {
         rb = GetComponent<Rigidbody2D>();
-        col = bodyCollider;
         sr = GetComponent<SpriteRenderer>();
         defaultGravity = rb.gravityScale;
 
-        // Patrol points come from the spawn position, so every Slime patrols around where you placed it
+        // Use the assigned body collider, or the first collider that isn't a trigger
+        col = bodyCollider;
+        if (col == null)
+        {
+            foreach (Collider2D c in GetComponents<Collider2D>())
+            {
+                if (!c.isTrigger)
+                {
+                    col = c;
+                    break;
+                }
+            }
+        }
+        if (col == null)
+            col = GetComponent<Collider2D>();
+
+        // Home position and patrol points come from the spawn position,
+        // so every Slime patrols around where you placed it
         startX = rb.position.x;
+        startY = rb.position.y;
         leftPoint = startX - leftDistance;
         rightPoint = startX + rightDistance;
 
@@ -68,11 +95,18 @@ public class SlimeAI : MonoBehaviour
     void OnValidate()
     {
         leashMargin = Mathf.Max(leashMargin, aggroMargin);
+
+        // Otherwise there would be a height where the Slime is "not home" but also "not far enough below to climb"
+        homeHeightTolerance = Mathf.Max(homeHeightTolerance, climbTriggerHeight);
     }
 
     void FixedUpdate()
     {
         UpdateState();
+
+#if UNITY_EDITOR
+        debugStatus = state + (isClimbing ? " + climbing" : "") + (vaultTimer > 0f ? " + stepping onto ledge" : "");
+#endif
 
         if (isClimbing)
         {
@@ -96,7 +130,8 @@ public class SlimeAI : MonoBehaviour
         if (moveDir != 0f && sr != null)
             sr.flipX = moveDir < 0f;
 
-        if (state == State.Chase && vaultTimer <= 0f)
+        // Climbing works both when chasing the player and when heading home
+        if (state != State.Patrol && vaultTimer <= 0f)
             TryStartClimb(moveDir);
     }
 
@@ -114,6 +149,7 @@ public class SlimeAI : MonoBehaviour
         bool inLeash = hasPlayer && playerX >= leftPoint - leashMargin && playerX <= rightPoint + leashMargin;
 
         float x = rb.position.x;
+        float y = rb.position.y;
 
         switch (state)
         {
@@ -126,14 +162,17 @@ public class SlimeAI : MonoBehaviour
                 break;
 
             case State.Return:
-                if (inAggro) state = State.Chase;
-                else if (x >= leftPoint && x <= rightPoint) state = State.Patrol;
+                if (inAggro)
+                {
+                    state = State.Chase;
+                }
+                else if (!isClimbing && x >= leftPoint && x <= rightPoint && y >= startY - homeHeightTolerance)
+                {
+                    // Back inside the patrol range, at home height or higher
+                    state = State.Patrol;
+                }
                 break;
         }
-
-        // If the Slime gives up while on a wall, it lets go and falls
-        if (state != State.Chase && isClimbing)
-            StopClimbing();
     }
 
     private float GetMoveDirection()
@@ -150,27 +189,51 @@ public class SlimeAI : MonoBehaviour
             case State.Return:
                 if (x < leftPoint) return 1f;
                 if (x > rightPoint) return -1f;
-                return patrolDirection;
+
+                // Inside the patrol range but still below home: walk back and forth
+                // so the Slime runs into a wall it can climb (so it must NOT turn at walls here)
+                return GetPatrolDirection(false);
 
             default: // Patrol
-                if (x >= rightPoint) patrolDirection = -1f;
-                else if (x <= leftPoint) patrolDirection = 1f;
-                return patrolDirection;
+                return GetPatrolDirection(true);
         }
+    }
+
+    private float GetPatrolDirection(bool turnAtWalls)
+    {
+        float x = rb.position.x;
+
+        if (x >= rightPoint)
+            patrolDirection = -1f;
+        else if (x <= leftPoint)
+            patrolDirection = 1f;
+        else if (turnAtWalls && WallRay(col.bounds.center.y, patrolDirection))
+            patrolDirection = -patrolDirection;   // a wall inside the patrol range: turn around instead of pushing against it forever
+
+        return patrolDirection;
+    }
+
+    // The height the Slime is trying to reach: the player while chasing, its home otherwise
+    private float GetTargetY()
+    {
+        if (state == State.Chase && player != null)
+            return player.position.y;
+
+        return startY;
     }
 
     // ---------- Climbing ----------
 
     private void TryStartClimb(float moveDir)
     {
-        if (moveDir == 0f) { Debug.Log("Climb: not moving"); return; }
-        if (player == null) { Debug.Log("Climb: no player found"); return; }
-        if (!IsGrounded()) { Debug.Log("Climb: not grounded"); return; }
-        if (player.position.y - rb.position.y < climbTriggerHeight) { Debug.Log("Climb: player not high enough"); return; }
-        if (!WallRay(col.bounds.center.y, moveDir)) { Debug.Log("Climb: no wall detected"); return; }
+        if (moveDir == 0f) return;
+        if (!IsGrounded()) return;
 
-    Debug.Log("Climb: starting");
-    StartClimb(moveDir);
+        // Only climb when the target is clearly higher up and a wall is in the way
+        if (GetTargetY() - rb.position.y < climbTriggerHeight) return;
+        if (!WallRay(col.bounds.center.y, moveDir)) return;
+
+        StartClimb(moveDir);
     }
 
     private void StartClimb(float dir)
@@ -184,6 +247,7 @@ public class SlimeAI : MonoBehaviour
         isClimbing = true;
         wallDir = dir;
         climbGraceTimer = 0.15f;   // the collider bounds need a moment to update after rotating
+        topOutTimer = -1f;
 
         rb.gravityScale = 0f;
         rb.position += new Vector2(wallDir * shift, shift);
@@ -195,6 +259,13 @@ public class SlimeAI : MonoBehaviour
 
     private void HandleClimbing()
     {
+        // The target is now well below the Slime (for example the player dropped down): let go
+        if (GetTargetY() < rb.position.y - climbTriggerHeight)
+        {
+            StopClimbing();
+            return;
+        }
+
         if (climbGraceTimer > 0f)
         {
             climbGraceTimer -= Time.fixedDeltaTime;
@@ -207,11 +278,25 @@ public class SlimeAI : MonoBehaviour
                 WallRay(b.max.y - 0.05f, wallDir) ||
                 WallRay(b.min.y + 0.05f, wallDir);
 
-            // Every point is clear of the wall, so the Slime is above its top edge
-            if (!touchingWall)
+            if (touchingWall)
             {
-                FinishClimb();
-                return;
+                topOutTimer = -1f;   // still on the wall
+            }
+            else
+            {
+                // Every point is clear of the wall, but the Slime's lower edge is only just above the top.
+                // Climb a little further so it is fully above the edge before turning upright,
+                // otherwise it rotates into the corner and slides back down
+                if (topOutTimer < 0f)
+                    topOutTimer = ledgeClearance / climbSpeed;
+
+                topOutTimer -= Time.fixedDeltaTime;
+
+                if (topOutTimer <= 0f)
+                {
+                    FinishClimb();
+                    return;
+                }
             }
         }
 
@@ -239,9 +324,13 @@ public class SlimeAI : MonoBehaviour
     private bool WallRay(float y, float dir)
     {
         Bounds b = col.bounds;
-        Debug.DrawRay(b.center, Vector2.down * (b.extents.y + 0.1f), Color.magenta);
         Vector2 origin = new Vector2(b.center.x, y);
         float distance = b.extents.x + wallCheckDistance;
+
+#if UNITY_EDITOR
+        Debug.DrawRay(origin, new Vector2(dir, 0f) * distance, Color.cyan);   // visible in the Scene view while playing
+#endif
+
         return Physics2D.Raycast(origin, new Vector2(dir, 0f), distance, groundLayer);
     }
 
