@@ -427,6 +427,8 @@ TextureImporter:
     nameFileIdTable:
       hollowking_phase2_idle_0: -6597672733446449070
       hollowking_phase2_idle_1: -7942049212285729992
+      hollowking_phase2_idle_10: 8408164145321015759
+      hollowking_phase2_idle_11: -1690271293812497859
       hollowking_phase2_idle_2: 7007955939645796389
       hollowking_phase2_idle_3: -6026733443254285537
       hollowking_phase2_idle_4: 3764112985781379165
@@ -435,8 +437,6 @@ TextureImporter:
       hollowking_phase2_idle_7: -926218189950232260
       hollowking_phase2_idle_8: -8041398908496154251
       hollowking_phase2_idle_9: -7489709307278084829
-      hollowking_phase2_idle_10: 8408164145321015759
-      hollowking_phase2_idle_11: -1690271293812497859
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

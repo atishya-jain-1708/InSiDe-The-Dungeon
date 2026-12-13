@@ -627,14 +627,6 @@ TextureImporter:
     nameFileIdTable:
       hollowking_phase2_transform_0: -4669591867890223636
       hollowking_phase2_transform_1: 4252765820297618477
-      hollowking_phase2_transform_2: 495795891582578755
-      hollowking_phase2_transform_3: -329139994565992832
-      hollowking_phase2_transform_4: 7069190388345321192
-      hollowking_phase2_transform_5: 4909420960449482524
-      hollowking_phase2_transform_6: -5545280955911781178
-      hollowking_phase2_transform_7: -6291653581669213748
-      hollowking_phase2_transform_8: -380117883921731640
-      hollowking_phase2_transform_9: -4138790090282242496
       hollowking_phase2_transform_10: 685705678724071395
       hollowking_phase2_transform_11: 2629630585781561227
       hollowking_phase2_transform_12: 5561007755146333815
@@ -645,6 +637,14 @@ TextureImporter:
       hollowking_phase2_transform_17: -255044746084972809
       hollowking_phase2_transform_18: 1399790154546353535
       hollowking_phase2_transform_19: -8808560420429542666
+      hollowking_phase2_transform_2: 495795891582578755
+      hollowking_phase2_transform_3: -329139994565992832
+      hollowking_phase2_transform_4: 7069190388345321192
+      hollowking_phase2_transform_5: 4909420960449482524
+      hollowking_phase2_transform_6: -5545280955911781178
+      hollowking_phase2_transform_7: -6291653581669213748
+      hollowking_phase2_transform_8: -380117883921731640
+      hollowking_phase2_transform_9: -4138790090282242496
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

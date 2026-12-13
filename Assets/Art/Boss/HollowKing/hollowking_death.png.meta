@@ -677,14 +677,6 @@ TextureImporter:
     nameFileIdTable:
       hollowking_death_0: -8062577634204801502
       hollowking_death_1: 7577539503535663595
-      hollowking_death_2: -1453369043207178687
-      hollowking_death_3: -5464835886323253862
-      hollowking_death_4: -4160689292767137590
-      hollowking_death_5: -4122801530054218561
-      hollowking_death_6: 6226114024303297353
-      hollowking_death_7: 7284375591582437386
-      hollowking_death_8: 3212008927730948509
-      hollowking_death_9: 4399468873212367531
       hollowking_death_10: -4395850535794889318
       hollowking_death_11: 5918969763170353890
       hollowking_death_12: 3190853101240529959
@@ -695,8 +687,16 @@ TextureImporter:
       hollowking_death_17: -3293368079578982361
       hollowking_death_18: -2838091236596043432
       hollowking_death_19: -8025399229029497666
+      hollowking_death_2: -1453369043207178687
       hollowking_death_20: 878170363050145860
       hollowking_death_21: 5846168711509360873
+      hollowking_death_3: -5464835886323253862
+      hollowking_death_4: -4160689292767137590
+      hollowking_death_5: -4122801530054218561
+      hollowking_death_6: 6226114024303297353
+      hollowking_death_7: 7284375591582437386
+      hollowking_death_8: 3212008927730948509
+      hollowking_death_9: 4399468873212367531
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

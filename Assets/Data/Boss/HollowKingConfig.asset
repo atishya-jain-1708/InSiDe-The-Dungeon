@@ -1,0 +1,52 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2c5db43a2c7453539ed194575615db62, type: 3}
+  m_Name: HollowKingConfig
+  m_EditorClassIdentifier: Assembly-CSharp::HollowKingConfig
+  phase2At: 0.5
+  introDelay: 1.2
+  restPhase1: 1.3
+  restPhase2: 0.8
+  teleportChance: 0.7
+  teleportOutTime: 0.71
+  teleportInTime: 0.71
+  castReleaseTime: 0.58
+  castTotalTime: 1.17
+  summonSlamTime: 1
+  summonTotalTime: 1.45
+  transformFlashTime: 0.82
+  transformTotalTime: 1.82
+  deathTime: 2.2
+  minDistanceFromPlayer: 6
+  runeLeadTime: 0.35
+  orbSpeed: 7
+  orbHomingTime: 1.1
+  orbTurnRate: 70
+  orbDamage: 1
+  phase2OrbCount: 3
+  phase2OrbSpread: 18
+  fireballSpeed: 8
+  fireballDamage: 1
+  radialCount: 14
+  volleys: 3
+  volleyCount: 3
+  volleySpread: 14
+  volleyInterval: 0.35
+  spiralShots: 26
+  spiralStep: 21
+  spiralInterval: 0.07
+  barrierRegenTime: 8
+  maxAlive: 3
+  perSummon: 2
+  summonMinPlayerDistance: 6
+  soulFlightTime: 0.9
+  riseDelay: 0.9

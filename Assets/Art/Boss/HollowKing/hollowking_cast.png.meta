@@ -477,6 +477,10 @@ TextureImporter:
     nameFileIdTable:
       hollowking_cast_0: -8909585521728606564
       hollowking_cast_1: -5521340082194372289
+      hollowking_cast_10: -326769492211768112
+      hollowking_cast_11: -7200349548484652130
+      hollowking_cast_12: 1249172860182291513
+      hollowking_cast_13: -2202977982089888691
       hollowking_cast_2: -8853707846885454854
       hollowking_cast_3: -2687150578383468545
       hollowking_cast_4: 280753295335558943
@@ -485,10 +489,6 @@ TextureImporter:
       hollowking_cast_7: 8692787368334664384
       hollowking_cast_8: 5677193819443751686
       hollowking_cast_9: -2619345799898732308
-      hollowking_cast_10: -326769492211768112
-      hollowking_cast_11: -7200349548484652130
-      hollowking_cast_12: 1249172860182291513
-      hollowking_cast_13: -2202977982089888691
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 
