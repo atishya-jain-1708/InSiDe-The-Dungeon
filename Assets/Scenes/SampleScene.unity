@@ -920,9 +920,9 @@ BoxCollider2D:
   m_Offset: {x: -0.0005746484, y: 0.1412395}
   m_SpriteTilingProperty:
     border: {x: 0, y: 0, z: 0, w: 0}
-    pivot: {x: 0.5, y: 0.001}
-    oldSize: {x: 0.4375, y: 0.3125}
-    newSize: {x: 1, y: 1}
+    pivot: {x: 0.5, y: 0.05}
+    oldSize: {x: 0.4375, y: 0.375}
+    newSize: {x: 0.4375, y: 0.375}
     adaptiveTilingThreshold: 0.5
     drawMode: 0
     adaptiveTiling: 0
@@ -1005,15 +1005,15 @@ SpriteRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 0
   m_MaskInteraction: 0
-  m_Sprite: {fileID: -8430177227393600409, guid: 6cd68eae0fc6d5147be4ef181a2ea429, type: 3}
+  m_Sprite: {fileID: 3039139163073227108, guid: ea3e33008f3b10c4099af656a049e2ea, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
   m_DrawMode: 0
-  m_Size: {x: 1, y: 1}
+  m_Size: {x: 0.4375, y: 0.375}
   m_AdaptiveModeThreshold: 0.5
   m_SpriteTileMode: 0
-  m_WasSpriteAssigned: 0
+  m_WasSpriteAssigned: 1
   m_SpriteSortPoint: 0
   m_BlendShapeWeights: []
 --- !u!4 &990465076
@@ -1025,8 +1025,8 @@ Transform:
   m_GameObject: {fileID: 990465072}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 18.33, y: 3.14, z: 0}
-  m_LocalScale: {x: 4, y: 4, z: 1}
+  m_LocalPosition: {x: 11.76, y: 3.14, z: 0}
+  m_LocalScale: {x: -4, y: 4, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 0}
@@ -1135,9 +1135,9 @@ BoxCollider2D:
   m_Offset: {x: -0.0012253821, y: 0.14196593}
   m_SpriteTilingProperty:
     border: {x: 0, y: 0, z: 0, w: 0}
-    pivot: {x: 0.5, y: 0.001}
-    oldSize: {x: 0.4375, y: 0.3125}
-    newSize: {x: 1, y: 1}
+    pivot: {x: 0.5, y: 0.05}
+    oldSize: {x: 0.4375, y: 0.375}
+    newSize: {x: 0.4375, y: 0.375}
     adaptiveTilingThreshold: 0.5
     drawMode: 0
     adaptiveTiling: 0
@@ -1154,7 +1154,7 @@ Animator:
   m_GameObject: {fileID: 990465072}
   m_Enabled: 1
   m_Avatar: {fileID: 0}
-  m_Controller: {fileID: -2278033685767103482, guid: 5dc40bbbf3dc86a4b8fb0dda02464720, type: 3}
+  m_Controller: {fileID: 9100000, guid: 5e09e2e59defb494c98f63e010dbfb66, type: 2}
   m_CullingMode: 0
   m_UpdateMode: 0
   m_ApplyRootMotion: 0
