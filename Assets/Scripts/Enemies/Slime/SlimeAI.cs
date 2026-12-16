@@ -117,7 +117,8 @@ public class SlimeAI : MonoBehaviour
         debugStatus = state + (isClimbing ? " + climbing" : "") + (vaultTimer > 0f ? " + stepping onto ledge" : "")
             + " | vel " + rb.linearVelocity.x.ToString("F1") + ", " + rb.linearVelocity.y.ToString("F1")
             + " | x " + rb.position.x.ToString("F1") + " (patrol " + leftPoint.ToString("F1") + " to " + rightPoint.ToString("F1") + ")"
-            + " | y " + rb.position.y.ToString("F1") + " (home " + startY.ToString("F1") + ")";
+            + " | y " + rb.position.y.ToString("F1") + " (home " + startY.ToString("F1") + ")"
+            + " | collider offset " + (col.bounds.center.x - rb.position.x).ToString("F1") + ", " + (col.bounds.center.y - rb.position.y).ToString("F1");
 #endif
 
         if (isClimbing)
@@ -264,8 +265,9 @@ public class SlimeAI : MonoBehaviour
         topOutTimer = -1f;
 
         rb.gravityScale = 0f;
-        rb.position += new Vector2(wallDir * shift, shift);
-        rb.rotation = wallDir * 90f;   // +90 on a right wall, -90 on a left wall: belly against the wall, head pointing up
+
+        // +90 on a right wall, -90 on a left wall: belly against the wall, head pointing up
+        RotateAroundColliderCenter(wallDir * 90f, new Vector2(wallDir * shift, shift));
 
         if (sr != null)
             sr.flipX = wallDir < 0f;
@@ -328,8 +330,21 @@ public class SlimeAI : MonoBehaviour
     {
         isClimbing = false;
         rb.gravityScale = defaultGravity;
-        rb.rotation = 0f;
+        RotateAroundColliderCenter(0f, Vector2.zero);
         rb.linearVelocity = new Vector2(rb.linearVelocity.x, 0f);
+    }
+
+    // Rotates the Slime to the given angle while keeping the middle of its collider where it is.
+    // Rotating around the transform pivot would swing the collider sideways whenever the sprite's pivot
+    // is not at the center of the body (for example at its feet), pulling it away from the wall.
+    private void RotateAroundColliderCenter(float newAngle, Vector2 extraShift)
+    {
+        Vector2 center = col.bounds.center;
+        Vector2 offsetFromCenter = rb.position - center;
+        Vector2 rotatedOffset = Quaternion.Euler(0f, 0f, newAngle - rb.rotation) * offsetFromCenter;
+
+        rb.position = center + rotatedOffset + extraShift;
+        rb.rotation = newAngle;
     }
 
     // ---------- Checks ----------
