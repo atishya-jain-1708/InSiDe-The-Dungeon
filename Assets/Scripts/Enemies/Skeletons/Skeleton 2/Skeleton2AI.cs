@@ -1,3 +1,4 @@
+
 using UnityEngine;
 
 public class Skeleton2AI : MonoBehaviour
@@ -10,15 +11,32 @@ public class Skeleton2AI : MonoBehaviour
 
     public bool PlayerInRange => playerInRange;
 
+    private void Start()
+    {
+        FindPlayer();
+    }
+
     private void Update()
     {
         DetectPlayer();
+    }
+
+    private void FindPlayer()
+    {
+        if (player == null)
+        {
+            GameObject playerObject = GameObject.FindGameObjectWithTag("Player");
+
+            if (playerObject != null)
+                player = playerObject.transform;
+        }
     }
 
     private void DetectPlayer()
     {
         if (player == null)
         {
+            FindPlayer();
             playerInRange = false;
             return;
         }

@@ -1,3 +1,4 @@
+
 using UnityEngine;
 
 [RequireComponent(typeof(Rigidbody2D))]
@@ -16,10 +17,6 @@ public class Skeleton1AI : MonoBehaviour
     public float groundCheckDistance = 0.3f;
     public float edgeCheckDistance = 0.5f;
 
-    [Header("Combat")]
-    public float attackRange = 1.5f;
-    private Skeleton1Combat combat;
-
     private Rigidbody2D rb;
     private Collider2D playerCollider;
 
@@ -28,12 +25,12 @@ public class Skeleton1AI : MonoBehaviour
     private void Awake()
     {
         rb = GetComponent<Rigidbody2D>();
-        combat = GetComponent<Skeleton1Combat>();
     }
 
     private void Start()
     {
-        GameObject playerObject = GameObject.FindGameObjectWithTag("Player");
+        GameObject playerObject =
+            GameObject.FindGameObjectWithTag("Player");
 
         if (playerObject != null)
         {
@@ -51,13 +48,16 @@ public class Skeleton1AI : MonoBehaviour
         if (player == null || playerCollider == null)
             return;
 
-        if (!canMove || (combat != null && combat.IsAttacking))
+        if (!canMove)
         {
-            rb.linearVelocity = new Vector2(0f, rb.linearVelocity.y);
+            StopMovement();
             return;
         }
 
-        float distance = Vector2.Distance(transform.position, player.position);
+        float distance = Vector2.Distance(
+            transform.position,
+            player.position
+        );
 
         if (distance > detectionRange)
         {
@@ -65,33 +65,20 @@ public class Skeleton1AI : MonoBehaviour
             return;
         }
 
-        Collider2D enemyPlatform = GetPlatformBelow(groundCheck.position);
+        Collider2D enemyPlatform =
+            GetPlatformBelow(groundCheck.position);
 
-        Collider2D playerPlatform = GetPlatformBelow(
-            new Vector2(playerCollider.bounds.center.x,
-                        playerCollider.bounds.center.y)
-        );
+        Collider2D playerPlatform =
+            GetPlatformBelow(playerCollider.bounds.center);
 
-        if (enemyPlatform == null || playerPlatform != enemyPlatform)
+        if (enemyPlatform == null ||
+            playerPlatform != enemyPlatform)
         {
             StopMovement();
             return;
         }
 
-        float horizontalDistance = Mathf.Abs(
-            player.position.x - transform.position.x
-        );
-
-        if (horizontalDistance <= attackRange)
-        {
-            StopMovement();
-            if (combat != null)
-            {
-                combat.TryAttack();
-            }
-            return;
-        }
-
+        // Chase the Player until physical contact.
         ChasePlayer();
     }
 
@@ -113,8 +100,9 @@ public class Skeleton1AI : MonoBehaviour
             player.position.x - transform.position.x
         );
 
-        Vector2 frontPosition = groundCheck.position +
-                                Vector3.right * direction * edgeCheckDistance;
+        Vector2 frontPosition =
+            groundCheck.position +
+            Vector3.right * direction * edgeCheckDistance;
 
         RaycastHit2D edgeHit = Physics2D.Raycast(
             frontPosition,
@@ -142,7 +130,10 @@ public class Skeleton1AI : MonoBehaviour
 
     private void StopMovement()
     {
-        rb.linearVelocity = new Vector2(0f, rb.linearVelocity.y);
+        rb.linearVelocity = new Vector2(
+            0f,
+            rb.linearVelocity.y
+        );
     }
 
     public void ActivateSkeleton()
@@ -162,21 +153,28 @@ public class Skeleton1AI : MonoBehaviour
             return;
 
         Gizmos.color = Color.green;
+
         Gizmos.DrawLine(
             groundCheck.position,
             groundCheck.position + Vector3.down * 20f
         );
 
         Gizmos.color = Color.red;
+
         Gizmos.DrawLine(
-            groundCheck.position + Vector3.right * edgeCheckDistance,
-            groundCheck.position + Vector3.right * edgeCheckDistance
-                + Vector3.down * groundCheckDistance
+            groundCheck.position +
+                Vector3.right * edgeCheckDistance,
+
+            groundCheck.position +
+                Vector3.right * edgeCheckDistance +
+                Vector3.down * groundCheckDistance
         );
 
         Gizmos.color = Color.yellow;
 
-        if (player != null)
-            Gizmos.DrawWireSphere(transform.position, detectionRange);
+        Gizmos.DrawWireSphere(
+            transform.position,
+            detectionRange
+        );
     }
 }
