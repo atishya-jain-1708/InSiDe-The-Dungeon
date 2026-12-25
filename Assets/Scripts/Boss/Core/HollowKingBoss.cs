@@ -1,187 +1,276 @@
 // Assets/Scripts/Boss/Core/HollowKingBoss.cs
-// The Hollow King's brain: runs the two phases, picks the next action and tells the separate
-// attack scripts to perform it. Hit points come from the team's Health script on this object.
-//
-// How he can be hit: the trigger collider on this object (the "hurtbox") is what player attacks find.
-// It switches off while he is teleporting, transforming, dead, or shielded by the barrier.
+// The Hollow King's brain. Uses the team's Health component for HP.
+// Fight rhythm: pick a move -> the move runs TELL / ATTACK / RECOVERY -> short rest -> next move.
+// Phase 1 opens with a fixed order (config.phase1Opening) so players can learn him, then picks by weight,
+// never the same move twice in a row. Between moves he glides; only sometimes teleports (never twice in a row).
 
 using System.Collections;
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Events;
 
-[RequireComponent(typeof(Health))]
+[RequireComponent(typeof(Health), typeof(BossAnimator), typeof(BossMotor))]
 public class HollowKingBoss : MonoBehaviour
 {
     [SerializeField] private HollowKingConfig config;
-    [SerializeField] private BossAnimator anim;
-    [SerializeField] private Collider2D hurtbox;
-    [SerializeField] private GameObject contactHitbox;      // child with the team's ContactDamage
-    [SerializeField] private LayerMask groundMask;          // where his remains fall to on death
-
-    [Header("Attack sections")]
-    [SerializeField] private BossTeleport teleport;
-    [SerializeField] private BossSoulOrbAttack soulOrb;
-    [SerializeField] private BossFirePatterns firePatterns;
+    [SerializeField] private Collider2D hurtbox;            // trigger on this object, holds the Health
+    [SerializeField] private GameObject contactHitbox;      // child with ContactDamage (touching him hurts)
     [SerializeField] private BossBarrier barrier;
+    [SerializeField] private BossTeleport teleport;
     [SerializeField] private BossSummoner summoner;
+    [SerializeField] private LayerMask groundMask;
 
-    [Header("Events")]
     public UnityEvent onPhase2;
     public UnityEvent onDefeated;
 
-    public BossAnimator Anim => anim;
-    public Health Health => health;
     public HollowKingConfig Config => config;
+    public BossAnimator Anim { get; private set; }
+    public BossMotor Motor { get; private set; }
+    public Health Health { get; private set; }
+    public BossArena Arena { get; private set; }
+    public Transform Player { get; private set; }
     public int Phase { get; private set; } = 1;
     public bool Fighting { get; private set; }
+    public bool IsDead => Health != null && Health.IsDead;
     public bool BarrierUp => barrier != null && barrier.IsUp;
     public int SummonCount => summoner != null ? summoner.AliveCount : 0;
+    public LayerMask GroundMask => groundMask;
+    public string CurrentMove { get; private set; } = "";
 
-    private Health health;
-    private BossArena arena;
-    private Transform player;
-    private bool vanished, transforming, dead;
+    private readonly List<BossMove> moves = new List<BossMove>();
+    private bool vanished, transforming, phase2Pending, staggerPending, lastWasTeleport;
     private Coroutine loop, regen;
-    private string lastAction;
-    private int repeatCount;
+    private int opening;
+    private string lastMove;
+    private Vector3 homePosition;
 
     private void Awake()
     {
-        health = GetComponent<Health>();
-        health.onDamaged.AddListener(OnDamaged);
-        health.onHealthChanged.AddListener(OnHealthChanged);
-        health.onDied.AddListener(OnDied);
+        Anim = GetComponent<BossAnimator>();
+        Motor = GetComponent<BossMotor>();
+        Health = GetComponent<Health>();
+        moves.AddRange(GetComponents<BossMove>());
+        homePosition = transform.position;
+        Health.onDamaged.AddListener(OnDamaged);
+        Health.onDied.AddListener(OnDied);
         if (barrier != null) barrier.OnBroken += OnBarrierBroken;
+        if (config != null) Motor.SetHover(config.hoverAmplitude, config.hoverPeriod);
+        SetContact(false);
+        SetVanished(true);                                    // waits unseen on his throne until the fight starts
     }
 
-    private void OnDestroy()
-    {
-        if (health != null)
-        {
-            health.onDamaged.RemoveListener(OnDamaged);
-            health.onHealthChanged.RemoveListener(OnHealthChanged);
-            health.onDied.RemoveListener(OnDied);
-        }
-        if (barrier != null) barrier.OnBroken -= OnBarrierBroken;
-    }
+    private void OnDisable() => Time.timeScale = Time.timeScale > 0f ? 1f : 0f;
 
-    // ================================================================ called by BossArena
+    // ================================================================ fight start / reset
 
-    public void StartFight(BossArena fightArena, Transform target)
+    public void StartFight(BossArena arena, Transform player)
     {
-        if (Fighting || dead) return;
-        arena = fightArena;
-        player = target;
+        if (Fighting || IsDead) return;
+        Arena = arena;
+        Player = player;
         Fighting = true;
-        Phase = 1;
-        anim.Phase2 = false;
-        UpdateVulnerability();
-        loop = StartCoroutine(FightLoop(true));
+        loop = StartCoroutine(FightLoop());
     }
 
     public void ResetBoss()
     {
-        StopAllCoroutines();
-        loop = null; regen = null;
-        Fighting = false; transforming = false; vanished = false;
-        if (summoner != null) summoner.ClearAll();
-        if (barrier != null) barrier.Drop();
-        if (!health.IsDead) health.Heal(health.MaxHealth);
+        StopEverything();
+        Fighting = false;
         Phase = 1;
-        anim.Phase2 = false;
-        anim.SetVisible(true);
+        Anim.Phase2 = false;
+        phase2Pending = staggerPending = lastWasTeleport = false;
+        transform.position = homePosition;
+        if (Health.CurrentHealth < Health.MaxHealth) Health.Heal(Health.MaxHealth);
+        SetVanished(true);
+        transforming = false;
+        if (barrier != null) barrier.Drop();
+        Anim.PlayIdle();
         UpdateVulnerability();
-        anim.PlayIdle();
+    }
+
+    private void StopEverything()
+    {
+        StopAllCoroutines();
+        loop = regen = null;
+        foreach (BossMove m in moves) if (m != null) m.Cancel();
+        if (teleport != null) teleport.Cancel();
+        if (summoner != null) summoner.ClearAll();
+        SetContact(false);
+        Motor.Hover = true;
+        CurrentMove = "";
     }
 
     // ================================================================ main loop
 
-    private IEnumerator FightLoop(bool intro)
+    private IEnumerator FightLoop()
     {
-        if (intro)
+        SetVanished(false);
+        Motor.Squash(0.8f, 1.2f);
+        yield return Anim.PlayAndWait("TeleportIn");                  // he rises out of the throne
+        FacePlayer();
+        Anim.PlayIdle();
+        yield return new WaitForSeconds(config.introDelay);
+        if (barrier != null) barrier.Raise();
+        UpdateVulnerability();
+
+        opening = 0;
+        lastMove = null;
+        while (Fighting && !IsDead)
         {
-            anim.Play("TeleportIn");                       // rises out of the throne
-            yield return new WaitForSeconds(config.teleportInTime);
-            anim.PlayIdle();
-            if (player != null) anim.Face(player.position);
-            yield return new WaitForSeconds(config.introDelay);
+            if (phase2Pending) { yield return TransformToPhase2(); continue; }
+            if (staggerPending) yield return Stagger();
+
+            BossMove move = Choose();
+            if (move == null) { yield return null; continue; }
+            lastMove = move.Id;
+            CurrentMove = move.Id;
+            yield return move.Run(this);
+            CurrentMove = "";
+            SetContact(false);
+            Motor.Hover = true;
+            FacePlayer();
+            Anim.PlayIdle();
+            if (staggerPending) yield return Stagger();
+            yield return new WaitForSeconds(config.Rest(Phase));
         }
+    }
 
-        while (Fighting)
+    private BossMove Choose()
+    {
+        string last = lastMove;
+        if (Phase == 1 && config.phase1Opening != null)
         {
-            if (teleport != null && arena != null && Random.value < config.teleportChance)
-                yield return teleport.Run(this, arena.AppearPoints, player);
-
-            switch (ChooseAction())
+            while (opening < config.phase1Opening.Length)
             {
-                case "summon": yield return summoner.Run(this, player); break;
-                case "patterns": yield return firePatterns.Run(this, player); break;
-                default: yield return soulOrb.Run(this, player); break;
+                string scriptedId = config.phase1Opening[opening];
+                BossMove scripted = moves.Find(m => m.Id == scriptedId);
+                opening++;
+                if (scripted != null && scripted.Usable(this)) return scripted;
             }
-
-            yield return new WaitForSeconds(Phase >= 2 ? config.restPhase2 : config.restPhase1);
         }
-    }
-
-    private string ChooseAction()
-    {
-        bool canSummon = summoner != null && summoner.CanSummon(Phase, player);
-        for (int tries = 0; tries < 8; tries++)
+        float total = 0f;
+        var pool = new List<BossMove>();
+        foreach (BossMove m in moves)
         {
-            float r = Random.value;
-            string a;
-            if (Phase < 2) a = (canSummon && r < 0.35f) ? "summon" : "orb";
-            else a = (canSummon && r < 0.25f) ? "summon" : (r < 0.7f ? "patterns" : "orb");
-            if (a == "patterns" && firePatterns == null) a = "orb";
-            if (a == "orb" && soulOrb == null) a = "patterns";
-            if (a == lastAction && repeatCount >= 2) continue;   // never the same action three times in a row
-            repeatCount = a == lastAction ? repeatCount + 1 : 1;
-            lastAction = a;
-            return a;
+            if (m.Id == last || !m.Usable(this)) continue;
+            if (config.Weight(m.Id, Phase) <= 0f) continue;
+            pool.Add(m);
+            total += config.Weight(m.Id, Phase);
         }
-        lastAction = "orb"; repeatCount = 1;
-        return "orb";
+        if (pool.Count == 0)                                   // only the last move is usable: allow a repeat
+            return moves.Find(m => m.Usable(this) && config.Weight(m.Id, Phase) > 0f);
+        float r = Random.value * total;
+        foreach (BossMove m in pool)
+        {
+            r -= config.Weight(m.Id, Phase);
+            if (r <= 0f) return m;
+        }
+        return pool[pool.Count - 1];
     }
 
-    // ================================================================ damage, phase 2, death
+    // ================================================================ repositioning (used by moves)
 
-    private void OnDamaged(Transform attacker) => anim.Flash();
-
-    private void OnHealthChanged()
+    /// Glides (or sometimes teleports) to a spot. With no spot given he picks one near the player.
+    public IEnumerator Reposition(Vector2? wanted = null, bool allowTeleport = true)
     {
-        if (!Fighting || transforming || Phase >= 2 || health.IsDead) return;
-        if (health.CurrentHealth <= health.MaxHealth * config.phase2At)
-            StartCoroutine(TransformToPhase2());
+        Vector2 target = wanted ?? PickSpotNearPlayer();
+        bool tele = allowTeleport && teleport != null && !lastWasTeleport && Random.value < config.teleportChance;
+        lastWasTeleport = tele;
+        if (tele) yield return teleport.Run(this, target);
+        else yield return Glide(target);
+        FacePlayer();
     }
+
+    public IEnumerator Glide(Vector2 target)
+    {
+        if (Vector2.Distance(transform.position, target) < 0.3f) yield break;
+        FacePlayer();
+        Anim.Play("Glide");
+        yield return Motor.GlideTo(target, config.glideSpeed);
+        Anim.PlayIdle();
+    }
+
+    /// A spot 5-9 units from the player (5-12 in phase 2): a floor spot beside them or one of the arena's points.
+    public Vector2 PickSpotNearPlayer()
+    {
+        Vector2 p = Player != null ? (Vector2)Player.position : (Vector2)transform.position;
+        float min = config.nearMin, max = config.NearMax(Phase);
+        var spots = new List<Vector2>();
+        if (Arena != null)
+        {
+            foreach (Transform a in Arena.AppearPoints) if (a != null) spots.Add(a.position);
+            for (int i = 0; i < 6; i++)
+            {
+                float side = (i % 2 == 0) ? 1f : -1f;
+                float x = p.x + side * Random.Range(min, max);
+                if (x > Arena.MinX && x < Arena.MaxX) spots.Add(new Vector2(x, Arena.FloorStandY));
+            }
+        }
+        var good = spots.FindAll(s => { float d = Vector2.Distance(s, p); return d >= min && d <= max && Vector2.Distance(s, transform.position) > 1.5f; });
+        if (good.Count > 0) return good[Random.Range(0, good.Count)];
+        Vector2 best = transform.position;
+        float bestScore = float.MaxValue;
+        foreach (Vector2 s in spots)
+        {
+            float score = Mathf.Abs(Vector2.Distance(s, p) - (min + max) * 0.5f);
+            if (score < bestScore) { bestScore = score; best = s; }
+        }
+        return best;
+    }
+
+    /// Height of the ground (or bridge) below a point.
+    public float GroundBelow(Vector2 from, float fallback)
+    {
+        RaycastHit2D hit = Physics2D.Raycast(from + Vector2.up * 0.5f, Vector2.down, 40f, groundMask);
+        return hit.collider != null ? hit.point.y : fallback;
+    }
+
+    public void FacePlayer()
+    {
+        if (Player != null) Anim.Face(Player.position);
+    }
+
+    // ================================================================ phase 2, stagger, barrier
 
     private IEnumerator TransformToPhase2()
     {
+        phase2Pending = false;
         transforming = true;
-        if (loop != null) StopCoroutine(loop);
-        loop = null;
-        vanished = false;
-        anim.SetVisible(true);
         UpdateVulnerability();
-
-        anim.Phase2 = false;
-        anim.Play("Phase2Transform");
-        yield return new WaitForSeconds(config.transformFlashTime);
-        Phase = 2;
-        anim.Phase2 = true;                                  // the white flash frame
-        onPhase2.Invoke();
-        if (arena != null) arena.EnterPhase2();
-        yield return new WaitForSeconds(config.transformTotalTime - config.transformFlashTime);
-
-        anim.PlayIdle();
-        if (barrier != null) barrier.Raise();
+        if (Arena != null && Vector2.Distance(transform.position, Arena.ThronePosition) > 0.5f)
+            yield return Glide(Arena.ThronePosition);
+        FacePlayer();
+        yield return Anim.PlayAndWait("Transform", e =>
+        {
+            if (e != "flash") return;
+            Phase = 2;
+            Anim.Phase2 = true;
+            if (Arena != null) Arena.EnterPhase2();
+            if (Arena != null && Arena.Cam != null) Arena.Cam.Shake(config.transformShake, 0.6f);
+            Motor.Squash(1.15f, 0.9f);
+            onPhase2?.Invoke();
+        });
+        Anim.PlayIdle();
         transforming = false;
+        if (barrier != null && !barrier.IsUp) barrier.Raise();
         UpdateVulnerability();
-        loop = StartCoroutine(FightLoop(false));
+        yield return new WaitForSeconds(0.4f);
+    }
+
+    private IEnumerator Stagger()
+    {
+        staggerPending = false;
+        Anim.Play("Hurt");
+        Motor.Squash(0.9f, 1.1f);
+        yield return new WaitForSeconds(config.barrierStagger);
+        Anim.PlayIdle();
     }
 
     private void OnBarrierBroken()
     {
-        anim.Flash();
+        staggerPending = true;
+        Anim.Flash();
+        if (Arena != null && Arena.Cam != null) Arena.Cam.Shake(0.25f, 0.25f);
         UpdateVulnerability();
         if (regen != null) StopCoroutine(regen);
         regen = StartCoroutine(RegenBarrier());
@@ -190,59 +279,65 @@ public class HollowKingBoss : MonoBehaviour
     private IEnumerator RegenBarrier()
     {
         yield return new WaitForSeconds(config.barrierRegenTime);
+        while (transforming || vanished) yield return null;
+        if (Fighting && !IsDead && barrier != null) barrier.Raise();
+        UpdateVulnerability();
         regen = null;
-        if (Fighting && Phase >= 2 && barrier != null)
-        {
-            barrier.Raise();
-            UpdateVulnerability();
-        }
+    }
+
+    // ================================================================ damage + death
+
+    private void OnDamaged(Transform attacker)
+    {
+        Anim.Flash();
+        Vector2 away = attacker != null ? (Vector2)(transform.position - attacker.position) : Vector2.right;
+        Motor.Recoil(new Vector2(Mathf.Sign(away.x), 0.3f));
+        BossFeel.HitStop(this, config.hitStop);
+        if (Arena != null && Arena.Cam != null) Arena.Cam.Shake(config.hitShake, 0.1f);
+        if (Phase == 1 && !phase2Pending && !IsDead && Health.CurrentHealth <= Mathf.CeilToInt(Health.MaxHealth * config.phase2At))
+            phase2Pending = true;
     }
 
     private void OnDied()
     {
-        dead = true;
+        StopEverything();
         Fighting = false;
-        StopAllCoroutines();
-        if (summoner != null) summoner.ClearAll();
+        SetVanished(false);
         if (barrier != null) barrier.Drop();
-        vanished = false;
-        anim.SetVisible(true);
         UpdateVulnerability();
         StartCoroutine(DeathRoutine());
     }
 
     private IEnumerator DeathRoutine()
     {
-        anim.Phase2 = true;
-        anim.Play("Death");
-        // His remains are drawn at the bottom of the frame - sink to the ground first if he died in the air.
-        Vector3 start = transform.position;
-        RaycastHit2D hit = Physics2D.Raycast(start + Vector3.up * 0.5f, Vector2.down, 40f, groundMask);
-        Vector3 end = hit.collider != null ? new Vector3(start.x, hit.point.y, start.z) : start;
-        for (float t = 0f; t < 1f; t += Time.deltaTime / 0.9f)
-        {
-            transform.position = Vector3.Lerp(start, end, t * t);
-            yield return null;
-        }
-        transform.position = end;
-        yield return new WaitForSeconds(Mathf.Max(0f, config.deathTime - 0.9f));
-        onDefeated.Invoke();
-        if (arena != null) arena.OnBossDefeated();
+        Motor.Hover = false;
+        if (Arena != null && Arena.Cam != null) Arena.Cam.Shake(0.4f, 0.5f);
+        float ground = GroundBelow(transform.position, transform.position.y);
+        Anim.Play("Death");
+        yield return Motor.MoveTo(new Vector2(transform.position.x, ground), 0.8f, false);
+        while (!Anim.Finished) yield return null;                     // last frame (his remains) stays
+        if (Arena != null) Arena.OnBossDefeated();
+        onDefeated?.Invoke();
     }
 
-    // ================================================================ helpers
+    // ================================================================ helpers used by moves
 
-    public void SetVanished(bool v)
+    public void SetVanished(bool on)
     {
-        vanished = v;
-        anim.SetVisible(!v);
+        vanished = on;
+        Anim.SetVisible(!on);
         UpdateVulnerability();
     }
 
-    private void UpdateVulnerability()
+    /// Body contact damage - only switched on during moves that throw him at the player (the slam).
+    public void SetContact(bool on)
     {
-        bool canBeHit = Fighting && !dead && !vanished && !transforming && !BarrierUp;
+        if (contactHitbox != null) contactHitbox.SetActive(on);
+    }
+
+    public void UpdateVulnerability()
+    {
+        bool canBeHit = Fighting && !IsDead && !vanished && !transforming && !BarrierUp;
         if (hurtbox != null) hurtbox.enabled = canBeHit;
-        if (contactHitbox != null) contactHitbox.SetActive(Fighting && !dead && !vanished);
     }
 }

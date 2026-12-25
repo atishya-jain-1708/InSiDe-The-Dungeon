@@ -1,20 +1,22 @@
 // Assets/Scripts/Boss/Summons/BossSummoner.cs
-// Raises skeletons at the arena's graves and alcoves.
+// One of the Hollow King's moves: raises skeletons at the arena's graves (and, in phase 2, on the bridges).
 //
 // FOR THE ENEMY TEAM: the skeletons themselves are yours. Drag your sword skeleton and bow skeleton
-// objects into the two slots below. While both slots are empty the boss simply never summons.
-// Requirements for your skeletons: team Health component, find the player by the "Player" tag,
-// and work when created in the middle of the fight at a spawn point.
+// prefabs into the two slots below. While both slots are empty the boss simply never summons.
+// Requirements for your skeletons: destroy the object when it dies (the boss counts it as alive until then),
+// find the player by the "Player" tag, and work when created in the middle of the fight.
+// You do NOT need a feet pivot or a rise animation: the summoner stands the skeleton on the spawn point
+// (using its collider) and raises it out of the ground, frozen and harmless, before it starts.
 //
-// Rules: at most maxAlive alive at once (he stops summoning at the cap), never spawns within
-// summonMinPlayerDistance of the player, phase 1 uses graves only, phase 2 adds the alcoves.
-// Each spawn is telegraphed: a soul flies to the point, the point glows, then the skeleton rises.
+// TELL: he raises his staff and souls fly from his ribcage to the graves ("souls" frame), the graves glow.
+// ATTACK: the skeletons rise. Hit a soul while it flies to cancel that skeleton.
+// Rules: at most maxAlive alive at once, never spawns within summonMinPlayerDistance of the player.
 
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 
-public class BossSummoner : MonoBehaviour
+public class BossSummoner : BossMove
 {
     [Header("Made by the enemy team (leave empty until ready)")]
     [SerializeField] private GameObject swordSkeleton;   // rises from the graves (floor)
@@ -23,7 +25,7 @@ public class BossSummoner : MonoBehaviour
     [Header("Arena")]
     [SerializeField] private SummonPoint[] points;
     [SerializeField] private SummonSoul soulTemplate;                     // hidden scene object
-    [SerializeField] private Vector2 soulOrigin = new Vector2(0f, 4.5f);  // his ribcage (units from his feet)
+        [SerializeField] private float riseTime = 0.8f;                       // skeleton grows up out of the ground
 
     private readonly List<GameObject> alive = new List<GameObject>();
     private readonly List<GameObject> souls = new List<GameObject>();
@@ -33,45 +35,53 @@ public class BossSummoner : MonoBehaviour
         get { alive.RemoveAll(a => a == null); return alive.Count; }
     }
 
-    public bool CanSummon(int phase, Transform player)
-    {
-        HollowKingConfig cfg = GetComponent<HollowKingBoss>().Config;
-        if (soulTemplate == null) return false;
-        if (AliveCount + PendingCount() >= cfg.maxAlive) return false;
-        return PickPoint(phase, player, cfg) != null;
-    }
-
-    public IEnumerator Run(HollowKingBoss boss, Transform player)
+    public override bool Usable(HollowKingBoss boss)
     {
         HollowKingConfig cfg = boss.Config;
-        if (player != null) boss.Anim.Face(player.position);
-        boss.Anim.Play("Summon");
-        float release = cfg.summonSlamTime * 0.5f;
-        yield return new WaitForSeconds(release);
+        if (soulTemplate == null) return false;
+        if (AliveCount + PendingCount() >= cfg.maxAlive) return false;
+        return PickPoint(boss.Phase, boss.Player, cfg) != null;
+    }
 
-        int count = Mathf.Min(cfg.perSummon, cfg.maxAlive - AliveCount - PendingCount());
-        for (int i = 0; i < count; i++)
+    public override IEnumerator Run(HollowKingBoss boss)
+    {
+        HollowKingConfig cfg = boss.Config;
+        Transform player = boss.Player;
+        boss.FacePlayer();
+        yield return boss.Anim.PlayAndWait("Summon", e =>
         {
-            SummonPoint p = PickPoint(boss.Phase, player, cfg);
-            if (p == null) break;
-            p.Busy = true;
-            StartCoroutine(SummonAt(boss, p, cfg));
-            yield return new WaitForSeconds(0.15f);
-        }
-
-        yield return new WaitForSeconds(Mathf.Max(0f, cfg.summonTotalTime - release - 0.15f * count));
+            if (e == "souls")
+            {
+                int count = Mathf.Min(cfg.perSummon, cfg.maxAlive - AliveCount - PendingCount());
+                for (int i = 0; i < count; i++)
+                {
+                    SummonPoint p = PickPoint(boss.Phase, player, cfg);
+                    if (p == null) break;
+                    p.Busy = true;
+                    StartCoroutine(SummonAt(boss, p, cfg, i * 0.15f));
+                }
+            }
+            else if (e == "slam")
+            {
+                boss.Motor.Squash(1.1f, 0.92f);
+                if (boss.Arena != null && boss.Arena.Cam != null) boss.Arena.Cam.Shake(0.12f, 0.15f);
+            }
+        });
         boss.Anim.PlayIdle();
     }
 
-    private IEnumerator SummonAt(HollowKingBoss boss, SummonPoint point, HollowKingConfig cfg)
+    public override void Cancel() => ClearAll();
+
+    private IEnumerator SummonAt(HollowKingBoss boss, SummonPoint point, HollowKingConfig cfg, float delay)
     {
+        if (delay > 0f) yield return new WaitForSeconds(delay);
         GameObject skeleton = SkeletonFor(point.kind);
         SummonSoul soul = Instantiate(soulTemplate);
         soul.gameObject.SetActive(true);
         souls.Add(soul.gameObject);
 
         bool arrived = false;
-        soul.Fly(boss.Anim.Point(soulOrigin), point.transform.position + Vector3.up * 0.6f, cfg.soulFlightTime, () => arrived = true);
+        soul.Fly(boss.Anim.Point(boss.Anim.Set.chest), point.transform.position + Vector3.up * 0.6f, cfg.soulFlightTime, () => arrived = true);
         while (!arrived && soul != null) yield return null;
         if (!arrived) { point.Busy = false; yield break; }          // the player destroyed the soul in flight
 
@@ -84,6 +94,49 @@ public class BossSummoner : MonoBehaviour
         GameObject minion = Instantiate(skeleton, point.transform.position, Quaternion.identity);
         minion.SetActive(true);
         alive.Add(minion);
+        yield return RiseFromGround(minion, point.transform.position.y);
+    }
+
+    // Stands the minion on the ground by its collider (works whatever its pivot is), then grows it up out of
+    // the ground with its physics and scripts paused, so it can't move, attack or be hit while rising.
+    private IEnumerator RiseFromGround(GameObject minion, float groundY)
+    {
+        Physics2D.SyncTransforms();
+        float feet = FeetOffset(minion);
+        Vector3 pos = minion.transform.position;
+        pos.y = groundY + feet + 0.02f;
+        minion.transform.position = pos;
+
+        Rigidbody2D[] bodies = minion.GetComponentsInChildren<Rigidbody2D>();
+        var paused = new List<Behaviour>();
+        foreach (Rigidbody2D rb in bodies) rb.simulated = false;
+        foreach (MonoBehaviour b in minion.GetComponentsInChildren<MonoBehaviour>())
+            if (b.enabled) { b.enabled = false; paused.Add(b); }
+
+        Vector3 fullScale = minion.transform.localScale;
+        for (float t = 0f; t < riseTime && minion != null; t += Time.deltaTime)
+        {
+            float k = Mathf.Lerp(0.1f, 1f, Mathf.SmoothStep(0f, 1f, t / riseTime));
+            minion.transform.localScale = new Vector3(fullScale.x, fullScale.y * k, fullScale.z);
+            minion.transform.position = new Vector3(pos.x, groundY + (feet + 0.02f) * k, pos.z);
+            yield return null;
+        }
+        if (minion == null) yield break;
+        minion.transform.localScale = fullScale;
+        minion.transform.position = pos;
+        foreach (Rigidbody2D rb in bodies) if (rb != null) rb.simulated = true;
+        foreach (Behaviour b in paused) if (b != null) b.enabled = true;
+    }
+
+    // Distance from the minion's pivot down to the bottom of its solid collider.
+    private static float FeetOffset(GameObject minion)
+    {
+        float bottom = float.MaxValue;
+        foreach (Collider2D c in minion.GetComponentsInChildren<Collider2D>())
+            if (!c.isTrigger && c.enabled) bottom = Mathf.Min(bottom, c.bounds.min.y);
+        if (bottom == float.MaxValue)
+            foreach (Renderer r in minion.GetComponentsInChildren<Renderer>()) bottom = Mathf.Min(bottom, r.bounds.min.y);
+        return bottom == float.MaxValue ? 0f : minion.transform.position.y - bottom;
     }
 
     public void ClearAll()

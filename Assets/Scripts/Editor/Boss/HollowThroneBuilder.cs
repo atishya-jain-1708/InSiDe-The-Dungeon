@@ -1,86 +1,77 @@
 // Assets/Scripts/Editor/Boss/HollowThroneBuilder.cs
-// Builds the Hollow King fight into the OPEN scene. No prefab files are created: everything lives
-// in the scene, and the things that get spawned (orbs, fireballs, souls, skeletons) are copied
-// from hidden "template" objects in that same scene.
-//
-//   Tools > Inside The Dungeon > Boss > 1. Import + Slice Boss Art      (HollowKingArtImporter)
-//   Tools > Inside The Dungeon > Boss > 2. Build PLAYTEST Scene          (HollowThronePlaytestBuilder - playtest only, not committed)
-//   Tools > Inside The Dungeon > Boss > 3. Build Boss Scene (for GitHub) arena + boss only, summon slots left EMPTY
-//
-// It also creates: Assets/Animations/Boss/HollowKing.controller (+ clips) and
-// Assets/Data/Boss/HollowKingConfig.asset (created once, never overwritten - your tuning is kept).
+// Menu: Tools > Inside The Dungeon > Boss > 2. Build Boss Scene (open scene)
+// Builds the Hollow Throne arena + the Hollow King into the OPEN scene. No prefab files: everything is in the
+// scene, and spawned things (orbs, waves, eruptions...) are copied from hidden "Templates" objects.
+// Summon slots are left EMPTY for the enemy team. Run "1. Import Boss Art" first.
 
 using System;
 using System.Linq;
 using UnityEditor;
-using UnityEditor.Animations;
 using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using Object = UnityEngine.Object;
+using I = HollowKingArtImporter;
 
 public static class HollowThroneBuilder
 {
     internal const string Art = "Assets/Art/Boss/";
-    private const string AnimDir = "Assets/Animations/Boss";
-    private const string ClipDir = "Assets/Animations/Boss/HollowKing";
-    private const string DataDir = "Assets/Data/Boss";
     private const int BossMaxHealth = 40;
 
-    // ------------------------------------------------ layout (units; 1 unit = 32 px) - matches the design images
-    // Arena v4 "forgiving": every climb is at most 2.25 units high and 2 units across (one normal jump),
-    // and every raised platform is jump-through.
+    // ------------------------------------------------ arena v5 layout (units; 1 unit = 32 px) - matches the art
+    // Floor-first: 18 units of open floor in the middle, 4 jump-through platforms at the walls.
+    // Every climb is at most 2.25 units up and 2 across (one normal jump).
     private static readonly Rect[] Solid =
     {
-        new Rect(0, 0, 2, 8.75f), new Rect(0, 12.75f, 2, 13.25f),   // left wall (entry doorway y 8.75..12.75)
-        new Rect(44, 0, 2, 2), new Rect(44, 6, 2, 20),              // right wall (exit doorway y 2..6)
-        new Rect(2, 0, 42, 2),                                      // floor (top 2)
-        new Rect(19.5f, 2, 7, 1), new Rect(21, 3, 4, 1),            // throne dais, two 1-unit steps (top 4)
-        new Rect(2, 25, 42, 1),                                     // ceiling
+        new Rect(0, 0, 2, 2), new Rect(0, 6, 2, 20),          // left wall, entry doorway at floor level (y 2..6)
+        new Rect(44, 0, 2, 2), new Rect(44, 6, 2, 20),        // right wall, exit doorway (y 2..6)
+        new Rect(2, 0, 42, 2),                                // floor (top 2)
+        new Rect(2, 25, 42, 1),                               // ceiling
         new Rect(2, 23, 5, 2), new Rect(39, 23, 5, 2), new Rect(7, 24, 4, 1), new Rect(35, 24, 4, 1),
     };
-    private static readonly Vector3[] OneWay =      // x, top, width
+    private static readonly Vector3[] OneWay =                 // x, top, width
     {
-        new Vector3(3.5f, 4.25f, 5.5f), new Vector3(37f, 4.25f, 5.5f),   // low bridges
-        new Vector3(10f, 6.5f, 5.5f), new Vector3(30.5f, 6.5f, 5.5f),    // mid bridges
-        new Vector3(2f, 8.75f, 6f), new Vector3(38f, 8.75f, 6f),         // balconies (entry + archer alcoves)
-        new Vector3(16.5f, 8.75f, 3f), new Vector3(26.5f, 8.75f, 3f),    // steps up to the hung bridge
+        new Vector3(2f, 4.25f, 4f), new Vector3(40f, 4.25f, 4f),   // wall balconies
+        new Vector3(8f, 6.5f, 6f), new Vector3(32f, 6.5f, 6f),     // bone bridges
     };
-    private static readonly Vector3[] Hung = { new Vector3(19f, 11f, 8f) };   // chain-hung bridge over the throne (jump-through)
-    private static readonly Vector3[] Crumble = { new Vector3(15f, 13.25f, 3.5f), new Vector3(27.5f, 13.25f, 3.5f) };
-    private static readonly Vector2[] Grates = { new Vector2(15.75f, 3.5f), new Vector2(26.75f, 3.5f) };   // x, width
-    private static readonly Vector2[] Graves = { new Vector2(6.25f, 2f), new Vector2(12.75f, 2f), new Vector2(33.25f, 2f), new Vector2(39.75f, 2f) };
-    private static readonly Vector2[] Alcoves = { new Vector2(4.5f, 8.75f), new Vector2(41.5f, 8.75f) };
-    private static readonly string[] AnchorNames = { "Throne", "LeftBridge", "RightBridge", "Crown", "LeftHigh", "RightHigh" };
-    private static readonly Vector2[] Anchors = { new Vector2(23, 4), new Vector2(12.75f, 6.5f), new Vector2(33.25f, 6.5f), new Vector2(23, 11), new Vector2(7.5f, 13.5f), new Vector2(38.5f, 13.5f) };
-    public static readonly Vector2 EntryDoor = new Vector2(1f, 8.75f);
-    private const float FeetOffset = -0.19f;   // the sprite's smoke reaches a little below his "feet"
-
-    // ================================================================ menu items
+    private static readonly Vector2[] Graves = { new Vector2(7.5f, 2f), new Vector2(16f, 2f), new Vector2(30f, 2f), new Vector2(38.5f, 2f) };
+    private static readonly Vector2[] Alcoves = { new Vector2(11f, 6.5f), new Vector2(35f, 6.5f) };
+    private static readonly string[] AnchorNames = { "Throne", "LeftFloor", "RightFloor", "LeftHigh", "RightHigh", "Crown" };
+    private static readonly Vector2[] Anchors =
+        { new Vector2(23f, 2.5f), new Vector2(16.5f, 2.5f), new Vector2(29.5f, 2.5f), new Vector2(8f, 10f), new Vector2(38f, 10f), new Vector2(23f, 12f) };
+    public static readonly Vector2 EntryDoor = new Vector2(1f, 2f);
+    public static readonly Vector2 ExitDoor = new Vector2(45f, 2f);
+    public const float FloorY = 2f;
 
     public class BuildResult
     {
         public GameObject root;
         public BossArena arena;
+        public HollowKingBoss boss;
         public BossSummoner summoner;
         public Transform templates;
         public int ground, enemy;
     }
 
-    [MenuItem("Tools/Inside The Dungeon/Boss/3. Build Boss Scene for GitHub (open scene)", priority = 3)]
-    public static void BuildForGitHub()
+    [MenuItem("Tools/Inside The Dungeon/Boss/2. Build Boss Scene (open scene)", priority = 2)]
+    public static void BuildBossScene()
     {
-        BuildResult r = BuildCore(false);
+        BuildResult r = BuildCore();
         if (r == null) return;
+        SetupCamera();
         EditorSceneManager.MarkSceneDirty(SceneManager.GetActiveScene());
         Selection.activeGameObject = r.root;
         Debug.Log("[Boss] Boss scene built (summon slots empty, no player). Save it (Ctrl+S).");
     }
 
     /// Builds the arena + boss into the open scene. Returns null if something is missing.
-    public static BuildResult BuildCore(bool playtest)
+    public static BuildResult BuildCore()
     {
-        if (!CheckArt()) return null;
+        if (I.Frames(Art + "HollowKing/hollowking_idle.png").Length < 12)
+        {
+            EditorUtility.DisplayDialog("Hollow King", "The boss art isn't imported yet.\n\nRun Tools > Inside The Dungeon > Boss > 1. Import Boss Art first.", "OK");
+            return null;
+        }
         Scene scene = SceneManager.GetActiveScene();
         if (scene.name == "SampleScene")
         {
@@ -99,77 +90,39 @@ public static class HollowThroneBuilder
             EditorUtility.DisplayDialog("Hollow King", "The project needs the 'Ground' and 'Enemy' layers (Atishay's setup has them). Pull the latest main first.", "OK");
             return null;
         }
-
-        HollowKingConfig config = Config();
-        RuntimeAnimatorController controller = BuildAnimator();
+        BossAnimSet animSet = I.BuildAnimSet();
+        HollowKingConfig config = I.Config();
+        LayerMask groundMask = 1 << ground;
 
         // ---------------------------------------------------------------- arena
-        var root = new GameObject("HollowThrone");
-        root.layer = 2;   // Ignore Raycast - it's just the big fight trigger
+        var root = new GameObject("HollowThrone") { layer = 2 };      // Ignore Raycast: it is only the big fight trigger
         var trigger = root.AddComponent<BoxCollider2D>();
         trigger.isTrigger = true;
         trigger.offset = new Vector2(23f, 12.5f);
         trigger.size = new Vector2(40f, 21f);
         var arena = root.AddComponent<BossArena>();
+        var bossCam = root.AddComponent<BossCamera>();
 
-        var bg = new GameObject("Background").AddComponent<SpriteRenderer>();
-        bg.transform.SetParent(root.transform, false);
-        bg.sprite = One(Art + "Arena/arena_background.png");
-        bg.sortingOrder = -20;
+        SpriteChild(root.transform, "Background", One(Art + "Arena/arena_background.png"), Vector2.zero, -20);
 
         Transform solids = Child("Colliders", root.transform, Vector2.zero);
         for (int i = 0; i < Solid.Length; i++) Box($"Solid_{i}", solids, Solid[i], ground);
         Transform bridges = Child("BoneBridges (jump-through)", root.transform, Vector2.zero);
-        foreach (Vector3 b in OneWay.Concat(Hung))
+        foreach (Vector3 b in OneWay)
         {
             GameObject bridge = Box("BoneBridge", bridges, new Rect(b.x, b.y - 0.25f, b.z, 0.25f), ground);
-            MakeOneWay(bridge);
-        }
-
-        Transform crumbleParent = Child("CrumblingLedges", root.transform, Vector2.zero);
-        var crumbling = new CrumblingPlatform[Crumble.Length];
-        for (int i = 0; i < Crumble.Length; i++)
-        {
-            Vector3 c = Crumble[i];
-            GameObject ledge = Box($"Crumbling_{i}", crumbleParent, new Rect(c.x, c.y - 0.45f, c.z, 0.45f), ground);
-            Transform vis = Child("Visual", ledge.transform, new Vector2(0f, -0.475f));
-            var vsr = vis.gameObject.AddComponent<SpriteRenderer>();
-            vsr.sprite = One(Art + "Arena/arena_crumble.png");
-            vsr.sortingOrder = -4;
-            MakeOneWay(ledge);                        // jump up through it, it only crumbles once you land on top
-            crumbling[i] = ledge.AddComponent<CrumblingPlatform>();
-            Set(crumbling[i], "solid", ledge.GetComponent<BoxCollider2D>());
-            Set(crumbling[i], "visual", vsr);
-        }
-
-        Transform grateParent = Child("SoulFireGrates (phase 2)", root.transform, Vector2.zero);
-        var grates = new SoulFireGrate[Grates.Length];
-        Sprite[] fireFrames = Frames(Art + "Arena/arena_grate_fire.png");
-        for (int i = 0; i < Grates.Length; i++)
-        {
-            Transform g = Child($"Grate_{i}", grateParent, new Vector2(Grates[i].x + Grates[i].y / 2f, 2f));
-            var zone = g.gameObject.AddComponent<BoxCollider2D>();
-            zone.isTrigger = true;
-            zone.offset = new Vector2(0f, 2.2f);
-            zone.size = new Vector2(Grates[i].y - 0.3f, 4.2f);
-            Transform warn = Child("Warning", g, Vector2.zero);
-            var wsr = warn.gameObject.AddComponent<SpriteRenderer>();
-            wsr.sprite = One(Art + "Arena/arena_grate_warning.png");
-            wsr.sortingOrder = 1;
-            Transform fire = Child("Fire", g, Vector2.zero);
-            AnimatedSprite(fire.gameObject, fireFrames, 12f, true, 6);
-            fire.gameObject.SetActive(false);
-            grates[i] = g.gameObject.AddComponent<SoulFireGrate>();
-            Set(grates[i], "warning", wsr);
-            Set(grates[i], "fire", fire.gameObject);
-            Set(grates[i], "damageZone", zone);
+            bridge.GetComponent<BoxCollider2D>().usedByEffector = true;
+            PlatformEffector2D eff = bridge.AddComponent<PlatformEffector2D>();
+            eff.useOneWay = true;
+            eff.surfaceArc = 160f;
+            bridge.AddComponent<OneWayPlatform>();
         }
 
         ArenaGate entry = Gate("EntryGate", root.transform, EntryDoor, ground);
-        ArenaGate exit = Gate("ExitGate", root.transform, new Vector2(45f, 2f), ground);
+        ArenaGate exit = Gate("ExitGate", root.transform, ExitDoor, ground);
 
         Transform anchorParent = Child("AppearPoints", root.transform, Vector2.zero);
-        Transform[] anchors = Anchors.Select((a, i) => Child(AnchorNames[i], anchorParent, a + new Vector2(0f, FeetOffset))).ToArray();
+        Transform[] anchors = Anchors.Select((a, i) => Child(AnchorNames[i], anchorParent, a)).ToArray();
 
         Transform summonParent = Child("SummonPoints", root.transform, Vector2.zero);
         var points = new SummonPoint[Graves.Length + Alcoves.Length];
@@ -177,32 +130,28 @@ public static class HollowThroneBuilder
         {
             bool grave = i < Graves.Length;
             Vector2 pos = grave ? Graves[i] : Alcoves[i - Graves.Length];
-            Transform pt = Child(grave ? $"Grave_{i + 1}" : $"Alcove_{i - Graves.Length + 1}", summonParent, pos);
-            Transform glow = Child("Glow", pt, Vector2.zero);
-            var gsr = glow.gameObject.AddComponent<SpriteRenderer>();
-            gsr.sprite = One(Art + "FX/fx_grave_glow.png");
-            gsr.sortingOrder = -5;
+            Transform pt = Child(grave ? $"Grave_{i + 1}" : $"Bridge_{i - Graves.Length + 1}", summonParent, pos);
+            SpriteRenderer glow = SpriteChild(pt, "Glow", One(Art + "FX/fx_grave_glow.png"), Vector2.zero, -5);
             points[i] = pt.gameObject.AddComponent<SummonPoint>();
             points[i].kind = grave ? SummonPoint.Kind.Grave : SummonPoint.Kind.Alcove;
-            Set(points[i], "glow", gsr);
+            Set(points[i], "glow", glow);
         }
 
         // ---------------------------------------------------------------- templates (hidden, copied at runtime)
-        Transform templates = Child("Templates (hidden, copied at runtime)", root.transform, new Vector2(-50f, -50f));
-        GameObject rune = new GameObject("RuneMarker");
-        rune.transform.SetParent(templates, false);
-        AnimatedSprite(rune, Frames(Art + "FX/fx_rune_marker.png"), 6f, true, -6);
+        Transform templates = Child("Templates (hidden, copied at runtime)", root.transform, new Vector2(-60f, -60f));
+        GameObject rune = Animated("RuneMarker", templates, Art + "FX/fx_rune_marker.png", 6f, true, -6);
         rune.SetActive(false);
+        BossProjectile orb = Projectile("SoulOrb", templates, Art + "FX/fx_soul_orb.png", 0.35f, 8);
+        BossProjectile fireball = Projectile("Fireball", templates, Art + "FX/fx_boss_fireball.png", 0.2f, 8);
+        FloorWave shock = Wave("ShockWave", templates, Art + "FX/fx_shockwave.png", new Vector2(1.1f, 1.0f), 6);
+        FloorWave scythe = Wave("ScytheWave", templates, Art + "FX/fx_scythe_wave.png", new Vector2(1.5f, 1.4f), 6);
+        GameObject dust = Animated("Dust", templates, Art + "FX/fx_dust.png", 14f, false, 4);
+        dust.GetComponent<SpriteFrameAnimator>().destroyWhenDone = true;
+        dust.SetActive(false);
 
-        BossProjectile orb = Projectile("SoulOrb", templates, Frames(Art + "FX/fx_soul_orb.png"), 0.35f, 8);
-        BossProjectile fireball = Projectile("Fireball", templates, Frames(Art + "FX/fx_boss_fireball.png"), 0.2f, 8);
-
-        GameObject soulGo = new GameObject("SummonSoul");
-        soulGo.transform.SetParent(templates, false);
+        GameObject soulGo = Animated("SummonSoul", templates, Art + "FX/fx_summon_soul.png", 10f, true, 7);
         soulGo.layer = enemy;
-        AnimatedSprite(soulGo, Frames(Art + "FX/fx_summon_soul.png"), 10f, true, 7);
-        var soulRb = soulGo.AddComponent<Rigidbody2D>();
-        soulRb.bodyType = RigidbodyType2D.Kinematic;
+        Body(soulGo);
         var soulCol = soulGo.AddComponent<CircleCollider2D>();
         soulCol.isTrigger = true;
         soulCol.radius = 0.45f;
@@ -210,74 +159,87 @@ public static class HollowThroneBuilder
         SummonSoul soul = soulGo.AddComponent<SummonSoul>();
         soulGo.SetActive(false);
 
+        var eruptGo = new GameObject("Eruption");
+        eruptGo.transform.SetParent(templates, false);
+        Body(eruptGo);
+        var zone = eruptGo.AddComponent<BoxCollider2D>();
+        zone.isTrigger = true;
+        zone.offset = new Vector2(0f, 2.75f);
+        zone.size = new Vector2(1.5f, 5.5f);
+        GameObject warn = Animated("Warning", eruptGo.transform, Art + "FX/fx_eruption_warning.png", 8f, true, 3);
+        GameObject pillar = Animated("Pillar", eruptGo.transform, Art + "FX/fx_eruption.png", 14f, true, 5);
+        pillar.SetActive(false);
+        var eruption = eruptGo.AddComponent<SoulEruption>();
+        Set(eruption, "warning", warn);
+        Set(eruption, "pillar", pillar);
+        eruptGo.SetActive(false);
+
+        var eruptions = Child("SoulEruptions (phase 2)", root.transform, Vector2.zero).gameObject.AddComponent<SoulEruptions>();
+        Set(eruptions, "template", eruption);
+        SetMask(eruptions, "groundMask", groundMask);
+
         // ---------------------------------------------------------------- the boss
-        GameObject bossGo = new GameObject("HollowKing");
+        var bossGo = new GameObject("HollowKing") { layer = enemy };
         bossGo.transform.SetParent(root.transform, false);
         bossGo.transform.position = anchors[0].position;
-        bossGo.layer = enemy;
-        var body = bossGo.AddComponent<SpriteRenderer>();
-        body.sprite = Frames(Art + "HollowKing/hollowking_idle.png").FirstOrDefault();
-        body.sortingOrder = -3;
-        var animator = bossGo.AddComponent<Animator>();
-        animator.runtimeAnimatorController = controller;
-        var rb = bossGo.AddComponent<Rigidbody2D>();
-        rb.bodyType = RigidbodyType2D.Kinematic;
+        Body(bossGo);
         var hurtbox = bossGo.AddComponent<CapsuleCollider2D>();
         hurtbox.isTrigger = true;
-        hurtbox.offset = new Vector2(0f, 4.8f);
-        hurtbox.size = new Vector2(2.6f, 5.0f);
+        hurtbox.offset = new Vector2(0f, 3.4f);
+        hurtbox.size = new Vector2(2.4f, 4.4f);
         Health bossHealth = bossGo.AddComponent<Health>();
         HealthSetup(bossHealth, BossMaxHealth, 0f, false);
 
-        GameObject contact = new GameObject("ContactHitbox");
+        Transform visual = Child("Visual", bossGo.transform, Vector2.zero);
+        SpriteRenderer body = SpriteChild(visual, "Body", I.Frames(Art + "HollowKing/hollowking_idle.png").FirstOrDefault(), Vector2.zero, -4);
+        SpriteRenderer flash = SpriteChild(visual, "Flash", null, Vector2.zero, -3);
+
+        var contact = new GameObject("ContactHitbox") { layer = enemy };
         contact.transform.SetParent(bossGo.transform, false);
-        contact.layer = enemy;
         var cbox = contact.AddComponent<BoxCollider2D>();
         cbox.isTrigger = true;
-        cbox.offset = new Vector2(0f, 4.2f);
-        cbox.size = new Vector2(1.8f, 4.2f);
+        cbox.offset = new Vector2(0f, 3.2f);
+        cbox.size = new Vector2(1.4f, 3.2f);
         contact.AddComponent<ContactDamage>();
 
-        var bossAnim = bossGo.AddComponent<BossAnimator>();
-        Set(bossAnim, "animator", animator);
-        Set(bossAnim, "body", body);
-
+        var anim = bossGo.AddComponent<BossAnimator>();
+        Set(anim, "animSet", animSet);
+        Set(anim, "body", body);
+        Set(anim, "flash", flash);
+        var motor = bossGo.AddComponent<BossMotor>();
+        Set(motor, "visual", visual);
         var teleport = bossGo.AddComponent<BossTeleport>();
         Set(teleport, "runeTemplate", rune);
-        var soulOrb = bossGo.AddComponent<BossSoulOrbAttack>();
-        Set(soulOrb, "orbTemplate", orb);
-        var patterns = bossGo.AddComponent<BossFirePatterns>();
-        Set(patterns, "fireballTemplate", fireball);
+        Set(bossGo.AddComponent<BossSoulOrbAttack>(), "orbTemplate", orb);
+        Set(bossGo.AddComponent<BossFirePatterns>(), "fireballTemplate", fireball);
+        var slam = bossGo.AddComponent<BossGraveSlam>();
+        Set(slam, "waveTemplate", shock);
+        Set(slam, "markerTemplate", rune);
+        Set(slam, "dustTemplate", dust);
+        Set(bossGo.AddComponent<BossScytheSweep>(), "waveTemplate", scythe);
         var summoner = bossGo.AddComponent<BossSummoner>();
         Set(summoner, "soulTemplate", soul);
         SetArray(summoner, "points", points);
 
-        GameObject barrierGo = new GameObject("HollowKing_Barrier");
+        var barrierGo = new GameObject("HollowKing_Barrier") { layer = enemy };
         barrierGo.transform.SetParent(root.transform, false);
-        barrierGo.layer = enemy;
-        var brb = barrierGo.AddComponent<Rigidbody2D>();
-        brb.bodyType = RigidbodyType2D.Kinematic;
+        Body(barrierGo);
         var bcap = barrierGo.AddComponent<CapsuleCollider2D>();
         bcap.isTrigger = true;
-        bcap.size = new Vector2(6.6f, 8.2f);
-        GameObject bvis = new GameObject("Visual");
-        bvis.transform.SetParent(barrierGo.transform, false);
-        AnimatedSprite(bvis, Frames(Art + "FX/fx_barrier.png"), 8f, true, -2);
+        bcap.size = new Vector2(5.6f, 6.6f);
+        GameObject bvis = Animated("Visual", barrierGo.transform, Art + "FX/fx_barrier.png", 8f, true, -2);
         var barrier = barrierGo.AddComponent<BossBarrier>();
         Set(barrier, "follow", bossGo.transform);
         Set(barrier, "visual", bvis);
 
         var boss = bossGo.AddComponent<HollowKingBoss>();
         Set(boss, "config", config);
-        Set(boss, "anim", bossAnim);
         Set(boss, "hurtbox", hurtbox);
         Set(boss, "contactHitbox", contact);
-        SetMask(boss, "groundMask", 1 << ground);
-        Set(boss, "teleport", teleport);
-        Set(boss, "soulOrb", soulOrb);
-        Set(boss, "firePatterns", patterns);
         Set(boss, "barrier", barrier);
+        Set(boss, "teleport", teleport);
         Set(boss, "summoner", summoner);
+        SetMask(boss, "groundMask", groundMask);
 
         // ---------------------------------------------------------------- UI + arena wiring
         var ui = new GameObject("BossUI").AddComponent<BossHealthBarUI>();
@@ -285,21 +247,18 @@ public static class HollowThroneBuilder
 
         Set(arena, "boss", boss);
         Set(arena, "throne", anchors[0]);
+        Set(arena, "crown", anchors[5]);
         SetArray(arena, "appearPoints", anchors);
         Set(arena, "entryGate", entry);
         Set(arena, "exitGate", exit);
-        SetArray(arena, "grates", grates);
-        SetArray(arena, "crumblingPlatforms", crumbling);
+        Set(arena, "eruptions", eruptions);
         Set(arena, "healthBar", ui);
+        Set(arena, "bossCamera", bossCam);
 
-        SetupCamera(playtest);
-
-        return new BuildResult { root = root, arena = arena, summoner = summoner, templates = templates, ground = ground, enemy = enemy };
+        return new BuildResult { root = root, arena = arena, boss = boss, summoner = summoner, templates = templates, ground = ground, enemy = enemy };
     }
 
-    // ================================================================ camera
-
-    private static void SetupCamera(bool playtest)
+    public static void SetupCamera()
     {
         Camera cam = Camera.main;
         if (cam == null)
@@ -309,85 +268,19 @@ public static class HollowThroneBuilder
             go.AddComponent<AudioListener>();
         }
         cam.orthographic = true;
-        cam.orthographicSize = playtest ? 14.5f : 13.4f;     // the whole room on one screen (camera locked)
-        cam.transform.position = new Vector3(playtest ? 20f : 23f, 13f, -10f);
+        cam.orthographicSize = 13f;
+        cam.transform.position = new Vector3(23f, 13f, -10f);
         cam.backgroundColor = new Color(0.04f, 0.03f, 0.06f);
         cam.clearFlags = CameraClearFlags.SolidColor;
     }
 
-    // ================================================================ animation
-
-    private static RuntimeAnimatorController BuildAnimator()
-    {
-        EnsureFolder(ClipDir);
-        (string state, string sheet, float fps, bool loop)[] states =
-        {
-            ("Idle", "hollowking_idle", 9f, true),
-            ("Cast", "hollowking_cast", 12f, false),
-            ("Summon", "hollowking_summon", 11f, false),
-            ("TeleportOut", "hollowking_teleport_out", 14f, false),
-            ("TeleportIn", "hollowking_teleport_in", 14f, false),
-            ("Hurt", "hollowking_hurt", 14f, false),
-            ("Phase2Transform", "hollowking_phase2_transform", 11f, false),
-            ("Death", "hollowking_death", 10f, false),
-            ("P2_Idle", "hollowking_phase2_idle", 11f, true),
-            ("P2_Cast", "hollowking_p2_cast", 12f, false),
-            ("P2_Summon", "hollowking_p2_summon", 11f, false),
-            ("P2_TeleportOut", "hollowking_p2_teleport_out", 14f, false),
-            ("P2_TeleportIn", "hollowking_p2_teleport_in", 14f, false),
-            ("P2_Hurt", "hollowking_p2_hurt", 14f, false),
-        };
-        string ctrlPath = AnimDir + "/HollowKing.controller";
-        AssetDatabase.DeleteAsset(ctrlPath);
-        AnimatorController ctrl = AnimatorController.CreateAnimatorControllerAtPath(ctrlPath);
-        AnimatorStateMachine sm = ctrl.layers[0].stateMachine;
-        foreach (var s in states)
-        {
-            AnimationClip clip = Clip($"HollowKing_{s.state}", Frames(Art + $"HollowKing/{s.sheet}.png"), s.fps, s.loop);
-            sm.AddState(s.state).motion = clip;
-        }
-        sm.defaultState = sm.states.First(x => x.state.name == "Idle").state;
-        AssetDatabase.SaveAssets();
-        return ctrl;
-    }
-
-    private static AnimationClip Clip(string name, Sprite[] frames, float fps, bool loop)
-    {
-        var clip = new AnimationClip { frameRate = fps };
-        if (frames.Length > 0)
-        {
-            var binding = EditorCurveBinding.PPtrCurve("", typeof(SpriteRenderer), "m_Sprite");
-            var keys = new ObjectReferenceKeyframe[frames.Length + 1];
-            for (int i = 0; i < frames.Length; i++) keys[i] = new ObjectReferenceKeyframe { time = i / fps, value = frames[i] };
-            keys[frames.Length] = new ObjectReferenceKeyframe { time = frames.Length / fps, value = frames[frames.Length - 1] };
-            AnimationUtility.SetObjectReferenceCurve(clip, binding, keys);
-        }
-        AnimationClipSettings settings = AnimationUtility.GetAnimationClipSettings(clip);
-        settings.loopTime = loop;
-        AnimationUtility.SetAnimationClipSettings(clip, settings);
-        string path = $"{ClipDir}/{name}.anim";
-        AssetDatabase.DeleteAsset(path);
-        AssetDatabase.CreateAsset(clip, path);
-        return clip;
-    }
-
-    // ================================================================ small builders
-
-    private static void MakeOneWay(GameObject go)
-    {
-        go.GetComponent<BoxCollider2D>().usedByEffector = true;
-        PlatformEffector2D effector = go.AddComponent<PlatformEffector2D>();
-        effector.useOneWay = true;
-        effector.surfaceArc = 160f;
-        go.AddComponent<OneWayPlatform>();
-    }
+    // ================================================================ small builders (also used by the playtest builder)
 
     internal static GameObject Box(string name, Transform parent, Rect r, int layer)
     {
-        var go = new GameObject(name);
+        var go = new GameObject(name) { layer = layer };
         go.transform.SetParent(parent, false);
         go.transform.position = new Vector3(r.x + r.width / 2f, r.y + r.height / 2f, 0f);
-        go.layer = layer;
         go.AddComponent<BoxCollider2D>().size = new Vector2(r.width, r.height);
         return go;
     }
@@ -399,24 +292,17 @@ public static class HollowThroneBuilder
         var blocker = g.gameObject.AddComponent<BoxCollider2D>();
         blocker.offset = new Vector2(0f, 2f);
         blocker.size = new Vector2(2f, 4f);
-        Transform bars = Child("Bars", g, Vector2.zero);
-        var sr = bars.gameObject.AddComponent<SpriteRenderer>();
-        sr.sprite = One(Art + "Arena/arena_gate.png");
-        sr.sortingOrder = 2;
+        SpriteRenderer bars = SpriteChild(g, "Bars", One(Art + "Arena/arena_gate.png"), Vector2.zero, 2);
         var gate = g.gameObject.AddComponent<ArenaGate>();
-        Set(gate, "bars", bars);
+        Set(gate, "bars", bars.transform);
         Set(gate, "blocker", blocker);
         return gate;
     }
 
-    internal static BossProjectile Projectile(string name, Transform parent, Sprite[] frames, float radius, int order)
+    private static BossProjectile Projectile(string name, Transform parent, string sheet, float radius, int order)
     {
-        var go = new GameObject(name);
-        go.transform.SetParent(parent, false);
-        AnimatedSprite(go, frames, 12f, true, order);
-        var rb = go.AddComponent<Rigidbody2D>();
-        rb.gravityScale = 0f;
-        rb.interpolation = RigidbodyInterpolation2D.Interpolate;
+        GameObject go = Animated(name, parent, sheet, 12f, true, order);
+        Body(go, true);
         var col = go.AddComponent<CircleCollider2D>();
         col.isTrigger = true;
         col.radius = radius;
@@ -425,25 +311,58 @@ public static class HollowThroneBuilder
         return p;
     }
 
-    internal static SpriteFrameAnimator AnimatedSprite(GameObject go, Sprite[] frames, float fps, bool loop, int order)
+    private static FloorWave Wave(string name, Transform parent, string sheet, Vector2 size, int order)
     {
-        if (!go.TryGetComponent(out SpriteRenderer sr)) sr = go.AddComponent<SpriteRenderer>();
+        GameObject go = Animated(name, parent, sheet, 14f, true, order);
+        Body(go);
+        var col = go.AddComponent<BoxCollider2D>();
+        col.isTrigger = true;
+        col.size = size;
+        col.offset = new Vector2(0f, size.y * 0.5f);
+        FloorWave w = go.AddComponent<FloorWave>();
+        go.SetActive(false);
+        return w;
+    }
+
+    /// Kinematic body (or zero-gravity dynamic for projectiles) so triggers report contacts.
+    internal static Rigidbody2D Body(GameObject go, bool dynamicNoGravity = false)
+    {
+        var rb = go.AddComponent<Rigidbody2D>();
+        if (dynamicNoGravity)
+        {
+            rb.gravityScale = 0f;
+            rb.interpolation = RigidbodyInterpolation2D.Interpolate;
+        }
+        else rb.bodyType = RigidbodyType2D.Kinematic;
+        return rb;
+    }
+
+    internal static GameObject Animated(string name, Transform parent, string sheet, float fps, bool loop, int order)
+    {
+        var go = new GameObject(name);
+        go.transform.SetParent(parent, false);
+        Sprite[] frames = I.Frames(sheet);
+        var sr = go.AddComponent<SpriteRenderer>();
         sr.sprite = frames.FirstOrDefault();
         sr.sortingOrder = order;
         var a = go.AddComponent<SpriteFrameAnimator>();
         a.frames = frames;
         a.fps = fps;
         a.loop = loop;
-        return a;
+        a.randomStart = loop;
+        if (frames.Length == 0) Debug.LogWarning($"[Boss] Missing sprite sheet: {sheet}");
+        return go;
     }
 
-    internal static void HealthSetup(Health h, int max, float invincibility, bool destroyOnDeath)
+    internal static SpriteRenderer SpriteChild(Transform parent, string name, Sprite sprite, Vector2 localPos, int order)
     {
-        var so = new SerializedObject(h);
-        SetProp(so, "maxHealth", p => p.intValue = max);
-        SetProp(so, "invincibilityTime", p => p.floatValue = invincibility);
-        SetProp(so, "destroyOnDeath", p => p.boolValue = destroyOnDeath);
-        so.ApplyModifiedPropertiesWithoutUndo();
+        var go = new GameObject(name);
+        go.transform.SetParent(parent, false);
+        go.transform.localPosition = localPos;
+        var sr = go.AddComponent<SpriteRenderer>();
+        sr.sprite = sprite;
+        sr.sortingOrder = order;
+        return sr;
     }
 
     internal static Transform Child(string name, Transform parent, Vector2 localPos)
@@ -454,46 +373,20 @@ public static class HollowThroneBuilder
         return go.transform;
     }
 
-    private static HollowKingConfig Config()
-    {
-        EnsureFolder(DataDir);
-        string path = DataDir + "/HollowKingConfig.asset";
-        var cfg = AssetDatabase.LoadAssetAtPath<HollowKingConfig>(path);
-        if (cfg == null)
-        {
-            cfg = ScriptableObject.CreateInstance<HollowKingConfig>();
-            AssetDatabase.CreateAsset(cfg, path);
-        }
-        return cfg;
-    }
-
-    internal static Sprite[] Frames(string path) =>
-        AssetDatabase.LoadAllAssetsAtPath(path).OfType<Sprite>().OrderBy(s => s.rect.x).ToArray();
-
     internal static Sprite One(string path)
     {
-        Sprite s = Frames(path).FirstOrDefault();
+        Sprite s = I.Frames(path).FirstOrDefault();
         if (s == null) Debug.LogWarning($"[Boss] Missing sprite: {path}");
         return s;
     }
 
-    private static bool CheckArt()
+    internal static void HealthSetup(Health h, int max, float invincibility, bool destroyOnDeath)
     {
-        if (Frames(Art + "HollowKing/hollowking_idle.png").Length >= 12) return true;
-        EditorUtility.DisplayDialog("Hollow King", "The boss art isn't imported yet.\n\nRun Tools > Inside The Dungeon > Boss > 1. Import + Slice Boss Art first.", "OK");
-        return false;
-    }
-
-    private static void EnsureFolder(string path)
-    {
-        string[] parts = path.Split('/');
-        string cur = parts[0];
-        for (int i = 1; i < parts.Length; i++)
-        {
-            string next = cur + "/" + parts[i];
-            if (!AssetDatabase.IsValidFolder(next)) AssetDatabase.CreateFolder(cur, parts[i]);
-            cur = next;
-        }
+        var so = new SerializedObject(h);
+        SetProp(so, "maxHealth", p => p.intValue = max);
+        SetProp(so, "invincibilityTime", p => p.floatValue = invincibility);
+        SetProp(so, "destroyOnDeath", p => p.boolValue = destroyOnDeath);
+        so.ApplyModifiedPropertiesWithoutUndo();
     }
 
     // ------------------------------------------------ serialized-field helpers (for private [SerializeField] fields)

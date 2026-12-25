@@ -3,22 +3,22 @@ guid: b8269ca3d7d571066649766041386981
 TextureImporter:
   internalIDToNameTable:
   - first:
-      213: 2481313476280501743
+      213: -129734465733043180
     second: hollowking_hurt_0
   - first:
-      213: -2687539784666939206
+      213: 5603624247318769223
     second: hollowking_hurt_1
   - first:
-      213: 7948615551148929244
+      213: 5525766112973956711
     second: hollowking_hurt_2
   - first:
-      213: 1968383145143823352
+      213: -6108688514608308887
     second: hollowking_hurt_3
   - first:
-      213: -4533806633756678034
+      213: 7654738926039828575
     second: hollowking_hurt_4
   - first:
-      213: 6224421003463655289
+      213: 6040664433131551998
     second: hollowking_hurt_5
   externalObjects: {}
   serializedVersion: 13
@@ -135,8 +135,8 @@ TextureImporter:
         serializedVersion: 2
         x: 0
         y: 0
-        width: 232
-        height: 256
+        width: 184
+        height: 240
       alignment: 9
       pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -145,8 +145,8 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: fe5c61ac5756f6220800000000000000
-      internalID: 2481313476280501743
+      spriteID: 41c5bd6d037133ef0800000000000000
+      internalID: -129734465733043180
       vertices: []
       indices: 
       edges: []
@@ -155,10 +155,10 @@ TextureImporter:
       name: hollowking_hurt_1
       rect:
         serializedVersion: 2
-        x: 232
+        x: 184
         y: 0
-        width: 232
-        height: 256
+        width: 184
+        height: 240
       alignment: 9
       pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -167,8 +167,8 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: ab082371ec0f3bad0800000000000000
-      internalID: -2687539784666939206
+      spriteID: 74e633c409214cd40800000000000000
+      internalID: 5603624247318769223
       vertices: []
       indices: 
       edges: []
@@ -177,10 +177,10 @@ TextureImporter:
       name: hollowking_hurt_2
       rect:
         serializedVersion: 2
-        x: 464
+        x: 368
         y: 0
-        width: 232
-        height: 256
+        width: 184
+        height: 240
       alignment: 9
       pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -189,8 +189,8 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: cd0b06eeab72f4e60800000000000000
-      internalID: 7948615551148929244
+      spriteID: 76624b3c0077fac40800000000000000
+      internalID: 5525766112973956711
       vertices: []
       indices: 
       edges: []
@@ -199,10 +199,10 @@ TextureImporter:
       name: hollowking_hurt_3
       rect:
         serializedVersion: 2
-        x: 696
+        x: 552
         y: 0
-        width: 232
-        height: 256
+        width: 184
+        height: 240
       alignment: 9
       pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -211,8 +211,8 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: 8fbe924aa0a115b10800000000000000
-      internalID: 1968383145143823352
+      spriteID: 96d53434924993ba0800000000000000
+      internalID: -6108688514608308887
       vertices: []
       indices: 
       edges: []
@@ -221,10 +221,10 @@ TextureImporter:
       name: hollowking_hurt_4
       rect:
         serializedVersion: 2
-        x: 928
+        x: 736
         y: 0
-        width: 232
-        height: 256
+        width: 184
+        height: 240
       alignment: 9
       pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -233,8 +233,8 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: e68af9243eea411c0800000000000000
-      internalID: -4533806633756678034
+      spriteID: f5885f62f781b3a60800000000000000
+      internalID: 7654738926039828575
       vertices: []
       indices: 
       edges: []
@@ -243,10 +243,10 @@ TextureImporter:
       name: hollowking_hurt_5
       rect:
         serializedVersion: 2
-        x: 1160
+        x: 920
         y: 0
-        width: 232
-        height: 256
+        width: 184
+        height: 240
       alignment: 9
       pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -255,8 +255,8 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: 97f7eeb9ce5916650800000000000000
-      internalID: 6224421003463655289
+      spriteID: efc74201c40c4d350800000000000000
+      internalID: 6040664433131551998
       vertices: []
       indices: 
       edges: []
@@ -265,7 +265,7 @@ TextureImporter:
     customData: 
     physicsShape: []
     bones: []
-    spriteID: 69ac3c43ca3b5de49ecaf09ced219486
+    spriteID: 4eb321bc97d55c98b7d49078ea76e7e0
     internalID: 0
     vertices: []
     indices: 
@@ -275,12 +275,12 @@ TextureImporter:
     spriteCustomMetadata:
       entries: []
     nameFileIdTable:
-      hollowking_hurt_0: 2481313476280501743
-      hollowking_hurt_1: -2687539784666939206
-      hollowking_hurt_2: 7948615551148929244
-      hollowking_hurt_3: 1968383145143823352
-      hollowking_hurt_4: -4533806633756678034
-      hollowking_hurt_5: 6224421003463655289
+      hollowking_hurt_0: -129734465733043180
+      hollowking_hurt_1: 5603624247318769223
+      hollowking_hurt_2: 5525766112973956711
+      hollowking_hurt_3: -6108688514608308887
+      hollowking_hurt_4: 7654738926039828575
+      hollowking_hurt_5: 6040664433131551998
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

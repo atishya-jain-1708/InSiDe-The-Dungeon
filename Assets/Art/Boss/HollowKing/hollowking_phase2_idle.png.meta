@@ -3,40 +3,40 @@ guid: dfe70a907bf59a10a4e19cc55ddce8b6
 TextureImporter:
   internalIDToNameTable:
   - first:
-      213: -6597672733446449070
+      213: -3811575083629665581
     second: hollowking_phase2_idle_0
   - first:
-      213: -7942049212285729992
+      213: 5591880513300926030
     second: hollowking_phase2_idle_1
   - first:
-      213: 7007955939645796389
+      213: 7567635974131114519
     second: hollowking_phase2_idle_2
   - first:
-      213: -6026733443254285537
+      213: -287905548150717275
     second: hollowking_phase2_idle_3
   - first:
-      213: 3764112985781379165
+      213: 1890897365547790961
     second: hollowking_phase2_idle_4
   - first:
-      213: -2822104338479165435
+      213: -320523132200658314
     second: hollowking_phase2_idle_5
   - first:
-      213: -6019452946402721720
+      213: 7190406983492450491
     second: hollowking_phase2_idle_6
   - first:
-      213: -926218189950232260
+      213: 934234047606684289
     second: hollowking_phase2_idle_7
   - first:
-      213: -8041398908496154251
+      213: 8781231874839593647
     second: hollowking_phase2_idle_8
   - first:
-      213: -7489709307278084829
+      213: 2315923566144477747
     second: hollowking_phase2_idle_9
   - first:
-      213: 8408164145321015759
+      213: -1394038083778451353
     second: hollowking_phase2_idle_10
   - first:
-      213: -1690271293812497859
+      213: 3281225419202321292
     second: hollowking_phase2_idle_11
   externalObjects: {}
   serializedVersion: 13
@@ -153,8 +153,8 @@ TextureImporter:
         serializedVersion: 2
         x: 0
         y: 0
-        width: 232
-        height: 256
+        width: 184
+        height: 240
       alignment: 9
       pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -163,8 +163,8 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: 258d4aada9b5074a0800000000000000
-      internalID: -6597672733446449070
+      spriteID: 3d22681f7a09a1bc0800000000000000
+      internalID: -3811575083629665581
       vertices: []
       indices: 
       edges: []
@@ -173,10 +173,10 @@ TextureImporter:
       name: hollowking_phase2_idle_1
       rect:
         serializedVersion: 2
-        x: 232
+        x: 184
         y: 0
-        width: 232
-        height: 256
+        width: 184
+        height: 240
       alignment: 9
       pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -185,8 +185,8 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: 833c909f15c28c190800000000000000
-      internalID: -7942049212285729992
+      spriteID: e4e0bb523b95a9d40800000000000000
+      internalID: 5591880513300926030
       vertices: []
       indices: 
       edges: []
@@ -195,10 +195,10 @@ TextureImporter:
       name: hollowking_phase2_idle_2
       rect:
         serializedVersion: 2
-        x: 464
+        x: 368
         y: 0
-        width: 232
-        height: 256
+        width: 184
+        height: 240
       alignment: 9
       pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -207,8 +207,8 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: 5203d202cc2414160800000000000000
-      internalID: 7007955939645796389
+      spriteID: 7126d8bc2d4a50960800000000000000
+      internalID: 7567635974131114519
       vertices: []
       indices: 
       edges: []
@@ -217,10 +217,10 @@ TextureImporter:
       name: hollowking_phase2_idle_3
       rect:
         serializedVersion: 2
-        x: 696
+        x: 552
         y: 0
-        width: 232
-        height: 256
+        width: 184
+        height: 240
       alignment: 9
       pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -229,8 +229,8 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: f1b8cd64dddbc5ca0800000000000000
-      internalID: -6026733443254285537
+      spriteID: 5a4cc99ed67210cf0800000000000000
+      internalID: -287905548150717275
       vertices: []
       indices: 
       edges: []
@@ -239,10 +239,10 @@ TextureImporter:
       name: hollowking_phase2_idle_4
       rect:
         serializedVersion: 2
-        x: 928
+        x: 736
         y: 0
-        width: 232
-        height: 256
+        width: 184
+        height: 240
       alignment: 9
       pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -251,8 +251,8 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: d502fe341d0dc3430800000000000000
-      internalID: 3764112985781379165
+      spriteID: 172b234b221dd3a10800000000000000
+      internalID: 1890897365547790961
       vertices: []
       indices: 
       edges: []
@@ -261,10 +261,10 @@ TextureImporter:
       name: hollowking_phase2_idle_5
       rect:
         serializedVersion: 2
-        x: 1160
+        x: 920
         y: 0
-        width: 232
-        height: 256
+        width: 184
+        height: 240
       alignment: 9
       pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -273,8 +273,8 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: 5005cd96e0fd5d8d0800000000000000
-      internalID: -2822104338479165435
+      spriteID: 67a52e2d8e54d8bf0800000000000000
+      internalID: -320523132200658314
       vertices: []
       indices: 
       edges: []
@@ -283,10 +283,10 @@ TextureImporter:
       name: hollowking_phase2_idle_6
       rect:
         serializedVersion: 2
-        x: 1392
+        x: 1104
         y: 0
-        width: 232
-        height: 256
+        width: 184
+        height: 240
       alignment: 9
       pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -295,8 +295,8 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: 840cc7b007b967ca0800000000000000
-      internalID: -6019452946402721720
+      spriteID: bb83e891e0579c360800000000000000
+      internalID: 7190406983492450491
       vertices: []
       indices: 
       edges: []
@@ -305,10 +305,10 @@ TextureImporter:
       name: hollowking_phase2_idle_7
       rect:
         serializedVersion: 2
-        x: 1624
+        x: 1288
         y: 0
-        width: 232
-        height: 256
+        width: 184
+        height: 240
       alignment: 9
       pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -317,8 +317,8 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: c39d28ba6796523f0800000000000000
-      internalID: -926218189950232260
+      spriteID: 18afba0aae017fc00800000000000000
+      internalID: 934234047606684289
       vertices: []
       indices: 
       edges: []
@@ -327,10 +327,10 @@ TextureImporter:
       name: hollowking_phase2_idle_8
       rect:
         serializedVersion: 2
-        x: 1856
+        x: 1472
         y: 0
-        width: 232
-        height: 256
+        width: 184
+        height: 240
       alignment: 9
       pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -339,8 +339,8 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: 5717fd14c46376090800000000000000
-      internalID: -8041398908496154251
+      spriteID: fa2c62e7dd33dd970800000000000000
+      internalID: 8781231874839593647
       vertices: []
       indices: 
       edges: []
@@ -349,10 +349,10 @@ TextureImporter:
       name: hollowking_phase2_idle_9
       rect:
         serializedVersion: 2
-        x: 2088
+        x: 1656
         y: 0
-        width: 232
-        height: 256
+        width: 184
+        height: 240
       alignment: 9
       pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -361,8 +361,8 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: 325b0c431153f0890800000000000000
-      internalID: -7489709307278084829
+      spriteID: 33a5ffe8630d32020800000000000000
+      internalID: 2315923566144477747
       vertices: []
       indices: 
       edges: []
@@ -371,10 +371,10 @@ TextureImporter:
       name: hollowking_phase2_idle_10
       rect:
         serializedVersion: 2
-        x: 2320
+        x: 1840
         y: 0
-        width: 232
-        height: 256
+        width: 184
+        height: 240
       alignment: 9
       pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -383,8 +383,8 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: fc9f807edbccfa470800000000000000
-      internalID: 8408164145321015759
+      spriteID: 768e40dafb167ace0800000000000000
+      internalID: -1394038083778451353
       vertices: []
       indices: 
       edges: []
@@ -393,10 +393,10 @@ TextureImporter:
       name: hollowking_phase2_idle_11
       rect:
         serializedVersion: 2
-        x: 2552
+        x: 2024
         y: 0
-        width: 232
-        height: 256
+        width: 184
+        height: 240
       alignment: 9
       pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -405,8 +405,8 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: d322446b633fa88e0800000000000000
-      internalID: -1690271293812497859
+      spriteID: c8b59835221498d20800000000000000
+      internalID: 3281225419202321292
       vertices: []
       indices: 
       edges: []
@@ -415,7 +415,7 @@ TextureImporter:
     customData: 
     physicsShape: []
     bones: []
-    spriteID: 342ad14fa5652d6b7b7a07c2571d1276
+    spriteID: 817ccad8fab097c43afa5eb13e931e81
     internalID: 0
     vertices: []
     indices: 
@@ -425,18 +425,18 @@ TextureImporter:
     spriteCustomMetadata:
       entries: []
     nameFileIdTable:
-      hollowking_phase2_idle_0: -6597672733446449070
-      hollowking_phase2_idle_1: -7942049212285729992
-      hollowking_phase2_idle_10: 8408164145321015759
-      hollowking_phase2_idle_11: -1690271293812497859
-      hollowking_phase2_idle_2: 7007955939645796389
-      hollowking_phase2_idle_3: -6026733443254285537
-      hollowking_phase2_idle_4: 3764112985781379165
-      hollowking_phase2_idle_5: -2822104338479165435
-      hollowking_phase2_idle_6: -6019452946402721720
-      hollowking_phase2_idle_7: -926218189950232260
-      hollowking_phase2_idle_8: -8041398908496154251
-      hollowking_phase2_idle_9: -7489709307278084829
+      hollowking_phase2_idle_0: -3811575083629665581
+      hollowking_phase2_idle_1: 5591880513300926030
+      hollowking_phase2_idle_10: -1394038083778451353
+      hollowking_phase2_idle_11: 3281225419202321292
+      hollowking_phase2_idle_2: 7567635974131114519
+      hollowking_phase2_idle_3: -287905548150717275
+      hollowking_phase2_idle_4: 1890897365547790961
+      hollowking_phase2_idle_5: -320523132200658314
+      hollowking_phase2_idle_6: 7190406983492450491
+      hollowking_phase2_idle_7: 934234047606684289
+      hollowking_phase2_idle_8: 8781231874839593647
+      hollowking_phase2_idle_9: 2315923566144477747
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

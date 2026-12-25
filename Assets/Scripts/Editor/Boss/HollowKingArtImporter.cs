@@ -1,10 +1,14 @@
 // Assets/Scripts/Editor/Boss/HollowKingArtImporter.cs
-// Menu: Tools > Inside The Dungeon > Boss > 1. Import + Slice Boss Art
-// Pixel-art import settings (32 pixels per unit, Point filter, no compression) for everything in
-// Assets/Art/Boss, and slices the sprite sheets into frames. Safe to run again.
+// Menu: Tools > Inside The Dungeon > Boss > 1. Import Boss Art
+//   - pixel-art import settings (32 pixels per unit, Point filter, no compression) for everything in Assets/Art/Boss
+//   - slices the sprite sheets into frames (keeps existing slices when they are already right, so IDs stay stable)
+//   - builds Assets/Data/Boss/HollowKingAnimSet (the boss's clips with per-frame timing and events)
+//   - creates Assets/Data/Boss/HollowKingConfig the first time (never overwrites your tuning)
+// Safe to run again at any time.
 
 using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using UnityEditor;
 using UnityEditor.U2D.Sprites;
 using UnityEngine;
@@ -12,75 +16,131 @@ using UnityEngine;
 public static class HollowKingArtImporter
 {
     public const int PPU = 32;
-    private const string Root = "Assets/Art/Boss";
-
-    private struct Sheet
-    {
-        public string file; public int w, h; public Vector2 pivot;
-        public Sheet(string file, int w, int h, Vector2 pivot) { this.file = file; this.w = w; this.h = h; this.pivot = pivot; }
-    }
-
-    private static readonly Vector2 Bottom = new Vector2(0.5f, 0f);
+    public const string ArtRoot = "Assets/Art/Boss";
+    public const string DataDir = "Assets/Data/Boss";
+    public const string AnimSetPath = DataDir + "/HollowKingAnimSet.asset";
+    public const string ConfigPath = DataDir + "/HollowKingConfig.asset";
     private static readonly Vector2 Center = new Vector2(0.5f, 0.5f);
 
-    // Sheets that get sliced (file name -> frame size + pivot)
-    private static readonly Sheet[] Sheets =
-    {
-        new Sheet("hollowking_idle", 232, 256, Bottom),
-        new Sheet("hollowking_cast", 232, 256, Bottom),
-        new Sheet("hollowking_summon", 232, 256, Bottom),
-        new Sheet("hollowking_teleport_out", 232, 256, Bottom),
-        new Sheet("hollowking_teleport_in", 232, 256, Bottom),
-        new Sheet("hollowking_hurt", 232, 256, Bottom),
-        new Sheet("hollowking_phase2_transform", 232, 256, Bottom),
-        new Sheet("hollowking_phase2_idle", 232, 256, Bottom),
-        new Sheet("hollowking_death", 232, 256, Bottom),
-        new Sheet("hollowking_p2_cast", 232, 256, Bottom),
-        new Sheet("hollowking_p2_summon", 232, 256, Bottom),
-        new Sheet("hollowking_p2_teleport_out", 232, 256, Bottom),
-        new Sheet("hollowking_p2_teleport_in", 232, 256, Bottom),
-        new Sheet("hollowking_p2_hurt", 232, 256, Bottom),
-        new Sheet("arena_grate_fire", 112, 150, Bottom),
-        new Sheet("fx_barrier", 240, 280, Center),
-        new Sheet("fx_soul_orb", 32, 32, Center),
-        new Sheet("fx_boss_fireball", 16, 16, Center),
-        new Sheet("fx_player_fireball", 16, 16, Center),
-        new Sheet("fx_summon_soul", 24, 28, Center),
-        new Sheet("fx_rune_marker", 224, 28, Center),
-        new Sheet("fx_slash", 48, 48, Center),
-    };
+    /// Extra sheets registered by other editor scripts (e.g. the playtest tools for their own art),
+    /// so playtest-only art never needs changes to the committed table.
+    public static readonly List<HollowKingAnimTable.SheetInfo> ExtraSheets = new List<HollowKingAnimTable.SheetInfo>();
 
-    // Single sprites and their pivots (anything not listed gets a centre pivot)
-    private static readonly Dictionary<string, Vector2> SinglePivots = new Dictionary<string, Vector2>
-    {
-        { "arena_background", Vector2.zero },
-        { "playtest_corridor", Vector2.zero },
-        { "arena_gate", Bottom },
-        { "arena_grate_warning", Bottom },
-        { "fx_grave_glow", Bottom },
-        { "playtest_skeleton_sword", Bottom },
-        { "playtest_skeleton_bow", Bottom },
-    };
-
-    [MenuItem("Tools/Inside The Dungeon/Boss/1. Import + Slice Boss Art", priority = 1)]
+    [MenuItem("Tools/Inside The Dungeon/Boss/1. Import Boss Art", priority = 1)]
     public static void Run()
     {
-        var sheetByName = new Dictionary<string, Sheet>();
-        foreach (Sheet s in Sheets) sheetByName[s.file] = s;
+        var sheets = HollowKingAnimTable.Sheets.ToDictionary(s => s.file);
+        foreach (HollowKingAnimTable.SheetInfo extra in ExtraSheets) sheets[extra.file] = extra;
+        var singles = new Dictionary<string, Vector2>();
+        for (int i = 0; i < HollowKingAnimTable.SingleNames.Length; i++)
+            singles[HollowKingAnimTable.SingleNames[i]] = HollowKingAnimTable.SinglePivots[i];
 
         int count = 0;
-        foreach (string guid in AssetDatabase.FindAssets("t:Texture2D", new[] { Root }))
+        foreach (string guid in AssetDatabase.FindAssets("t:Texture2D", new[] { ArtRoot }))
         {
             string path = AssetDatabase.GUIDToAssetPath(guid);
             string name = Path.GetFileNameWithoutExtension(path);
-            if (sheetByName.TryGetValue(name, out Sheet sheet)) Slice(path, sheet);
-            else ImportSingle(path, SinglePivots.TryGetValue(name, out Vector2 p) ? p : Center);
+            if (sheets.TryGetValue(name, out HollowKingAnimTable.SheetInfo sheet)) Slice(path, sheet);
+            else ImportSingle(path, singles.TryGetValue(name, out Vector2 p) ? p : Center);
             count++;
         }
         AssetDatabase.SaveAssets();
         AssetDatabase.Refresh();
-        Debug.Log($"[Boss] Imported {count} textures. Next: open an empty scene and run step 2.");
+        BuildAnimSet();
+        Config();
+        Debug.Log($"[Boss] Imported {count} textures and built the boss animations. Next: open an empty scene and build the boss scene.");
     }
+
+    // ================================================================ data assets
+
+    /// Builds (or checks) Assets/Data/Boss/HollowKingAnimSet. The file is only rewritten when something
+    /// actually changed, so running this on a fresh checkout leaves the committed file untouched.
+    public static BossAnimSet BuildAnimSet()
+    {
+        EnsureFolder(DataDir);
+        var set = AssetDatabase.LoadAssetAtPath<BossAnimSet>(AnimSetPath);
+        bool created = false;
+        if (set == null)
+        {
+            set = ScriptableObject.CreateInstance<BossAnimSet>();
+            AssetDatabase.CreateAsset(set, AnimSetPath);
+            created = true;
+        }
+        var phase1 = new List<BossClip>();
+        var phase2 = new List<BossClip>();
+        var sheets = HollowKingAnimTable.Sheets.ToDictionary(s => s.file);
+        foreach (HollowKingAnimTable.ClipInfo c in HollowKingAnimTable.Clips)
+        {
+            if (c.phase1Sheet != null) phase1.Add(MakeClip(c, c.phase1Sheet, sheets));
+            if (c.phase2Sheet != null) phase2.Add(MakeClip(c, c.phase2Sheet, sheets));
+        }
+        bool same = !created && SameClips(set.phase1, phase1) && SameClips(set.phase2, phase2)
+                    && set.orbRelease == HollowKingAnimTable.OrbRelease && set.fireOrigin == HollowKingAnimTable.FireOrigin
+                    && set.chest == HollowKingAnimTable.Chest && set.slamImpact == HollowKingAnimTable.SlamImpact
+                    && set.sweepOrigin == HollowKingAnimTable.SweepOrigin;
+        if (same) return set;
+        set.phase1 = phase1;
+        set.phase2 = phase2;
+        set.orbRelease = HollowKingAnimTable.OrbRelease;
+        set.fireOrigin = HollowKingAnimTable.FireOrigin;
+        set.chest = HollowKingAnimTable.Chest;
+        set.slamImpact = HollowKingAnimTable.SlamImpact;
+        set.sweepOrigin = HollowKingAnimTable.SweepOrigin;
+        EditorUtility.SetDirty(set);
+        AssetDatabase.SaveAssets();
+        Debug.Log("[Boss] Updated the boss animation data (Assets/Data/Boss/HollowKingAnimSet).");
+        return set;
+    }
+
+    private static bool SameClips(List<BossClip> a, List<BossClip> b)
+    {
+        if (a == null || b == null || a.Count != b.Count) return false;
+        for (int i = 0; i < a.Count; i++)
+        {
+            BossClip x = a[i], y = b[i];
+            if (x == null || y == null || x.name != y.name || x.loop != y.loop) return false;
+            if (x.frames == null || x.durations == null || x.events == null) return false;
+            if (!x.frames.SequenceEqual(y.frames) || !x.durations.SequenceEqual(y.durations)) return false;
+            if (!x.events.Select(e => e ?? "").SequenceEqual(y.events.Select(e => e ?? ""))) return false;
+        }
+        return true;
+    }
+
+    private static BossClip MakeClip(HollowKingAnimTable.ClipInfo c, string sheetName, Dictionary<string, HollowKingAnimTable.SheetInfo> sheets)
+    {
+        Sprite[] all = Frames($"{ArtRoot}/HollowKing/{sheetName}.png");
+        sheets.TryGetValue(sheetName, out HollowKingAnimTable.SheetInfo info);
+        int first = Mathf.Clamp(c.first, 0, Mathf.Max(0, all.Length - 1));
+        int n = c.count < 0 ? all.Length - first : Mathf.Min(c.count, all.Length - first);
+        var clip = new BossClip { name = c.name, loop = c.loop, frames = new Sprite[n], durations = new float[n], events = new string[n] };
+        for (int i = 0; i < n; i++)
+        {
+            int k = first + i;
+            clip.frames[i] = all[k];
+            clip.durations[i] = info.seconds != null && k < info.seconds.Length ? info.seconds[k] : 0.1f;
+            clip.events[i] = info.events != null && k < info.events.Length ? info.events[k] : "";
+        }
+        if (n == 0) Debug.LogWarning($"[Boss] No frames for clip {c.name} in {sheetName} - is the art in {ArtRoot}/HollowKing?");
+        return clip;
+    }
+
+    public static HollowKingConfig Config()
+    {
+        EnsureFolder(DataDir);
+        var cfg = AssetDatabase.LoadAssetAtPath<HollowKingConfig>(ConfigPath);
+        if (cfg == null)
+        {
+            cfg = ScriptableObject.CreateInstance<HollowKingConfig>();
+            AssetDatabase.CreateAsset(cfg, ConfigPath);
+            AssetDatabase.SaveAssets();
+        }
+        return cfg;
+    }
+
+    public static Sprite[] Frames(string path) =>
+        AssetDatabase.LoadAllAssetsAtPath(path).OfType<Sprite>().OrderBy(s => s.rect.x).ToArray();
+
+    // ================================================================ import settings + slicing
 
     private static TextureImporter Common(string path)
     {
@@ -111,7 +171,7 @@ public static class HollowKingArtImporter
         ti.SaveAndReimport();
     }
 
-    private static void Slice(string path, Sheet sheet)
+    private static void Slice(string path, HollowKingAnimTable.SheetInfo sheet)
     {
         TextureImporter ti = Common(path);
         if (ti == null) return;
@@ -149,5 +209,17 @@ public static class HollowKingArtImporter
         if (idProvider != null) idProvider.SetNameFileIdPairs(ids);
         provider.Apply();
         ti.SaveAndReimport();
+    }
+
+    public static void EnsureFolder(string path)
+    {
+        string[] parts = path.Split('/');
+        string cur = parts[0];
+        for (int i = 1; i < parts.Length; i++)
+        {
+            string next = cur + "/" + parts[i];
+            if (!AssetDatabase.IsValidFolder(next)) AssetDatabase.CreateFolder(cur, parts[i]);
+            cur = next;
+        }
     }
 }

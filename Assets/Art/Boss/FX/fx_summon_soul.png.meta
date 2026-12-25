@@ -3,16 +3,16 @@ guid: 74179507fcb5381823be7e43686d7b5b
 TextureImporter:
   internalIDToNameTable:
   - first:
-      213: -1355973202193693766
+      213: -6144467450823711800
     second: fx_summon_soul_0
   - first:
-      213: -8221638734188592404
+      213: -7764474215566152700
     second: fx_summon_soul_1
   - first:
-      213: -8030715974163063413
+      213: 355859703576269761
     second: fx_summon_soul_2
   - first:
-      213: -3461956222630630803
+      213: 1638929202498019773
     second: fx_summon_soul_3
   externalObjects: {}
   serializedVersion: 13
@@ -139,8 +139,8 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: ab3cb4e8e8d9e2de0800000000000000
-      internalID: -1355973202193693766
+      spriteID: 8c3e3b388677abaa0800000000000000
+      internalID: -6144467450823711800
       vertices: []
       indices: 
       edges: []
@@ -161,8 +161,8 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: ce2c811a12fd6ed80800000000000000
-      internalID: -8221638734188592404
+      spriteID: 40cef71c6db0f3490800000000000000
+      internalID: -7764474215566152700
       vertices: []
       indices: 
       edges: []
@@ -183,8 +183,8 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: b8d94fbbe5a2d8090800000000000000
-      internalID: -8030715974163063413
+      spriteID: 1c31a85d38440f400800000000000000
+      internalID: 355859703576269761
       vertices: []
       indices: 
       edges: []
@@ -205,8 +205,8 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: d6ae5226829a4ffc0800000000000000
-      internalID: -3461956222630630803
+      spriteID: db1a8ee1d65aeb610800000000000000
+      internalID: 1638929202498019773
       vertices: []
       indices: 
       edges: []
@@ -215,7 +215,7 @@ TextureImporter:
     customData: 
     physicsShape: []
     bones: []
-    spriteID: fd854ce882f866512a38a6179160f876
+    spriteID: bdf3cf3079c5c4b52b952fe1f9033bf4
     internalID: 0
     vertices: []
     indices: 
@@ -225,10 +225,10 @@ TextureImporter:
     spriteCustomMetadata:
       entries: []
     nameFileIdTable:
-      fx_summon_soul_0: -1355973202193693766
-      fx_summon_soul_1: -8221638734188592404
-      fx_summon_soul_2: -8030715974163063413
-      fx_summon_soul_3: -3461956222630630803
+      fx_summon_soul_0: -6144467450823711800
+      fx_summon_soul_1: -7764474215566152700
+      fx_summon_soul_2: 355859703576269761
+      fx_summon_soul_3: 1638929202498019773
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

@@ -1,5 +1,5 @@
 // Assets/Scripts/Boss/Attacks/BossBarrier.cs
-// Phase-2 soul barrier. Only Fire damage (an object with DamageSource type = Fire) breaks it.
+// Soul barrier (up from the start of the fight, returns a while after it breaks). Only Fire damage (an object with DamageSource type = Fire) breaks it.
 // It is a separate object that follows the boss, so sword hits on it never reach the boss's Health,
 // and while it is up the boss's own hurtbox is switched off.
 
@@ -10,7 +10,7 @@ using UnityEngine;
 public class BossBarrier : MonoBehaviour
 {
     [SerializeField] private Transform follow;
-    [SerializeField] private Vector2 offset = new Vector2(0f, 4.4f);
+    [SerializeField] private Vector2 offset = new Vector2(0f, 3.4f);
     [SerializeField] private GameObject visual;
     [SerializeField] private int fireHitsToBreak = 1;
 

@@ -3,47 +3,35 @@ guid: 31b77ad3bf1734b43f60f1be2451e0e7
 TextureImporter:
   internalIDToNameTable:
   - first:
-      213: -8909585521728606564
+      213: -1959747015890865935
     second: hollowking_cast_0
   - first:
-      213: -5521340082194372289
+      213: 9163593655240060919
     second: hollowking_cast_1
   - first:
-      213: -8853707846885454854
+      213: 7202809826394376351
     second: hollowking_cast_2
   - first:
-      213: -2687150578383468545
+      213: -7566722196026610786
     second: hollowking_cast_3
   - first:
-      213: 280753295335558943
+      213: 4859568253141048974
     second: hollowking_cast_4
   - first:
-      213: -9143529589994237357
+      213: -3560937545927107894
     second: hollowking_cast_5
   - first:
-      213: 4481045902691394995
+      213: 2556001743712913150
     second: hollowking_cast_6
   - first:
-      213: 8692787368334664384
+      213: -2781574485888774223
     second: hollowking_cast_7
   - first:
-      213: 5677193819443751686
+      213: -4521984855136169238
     second: hollowking_cast_8
   - first:
-      213: -2619345799898732308
+      213: -9209294050480844784
     second: hollowking_cast_9
-  - first:
-      213: -326769492211768112
-    second: hollowking_cast_10
-  - first:
-      213: -7200349548484652130
-    second: hollowking_cast_11
-  - first:
-      213: 1249172860182291513
-    second: hollowking_cast_12
-  - first:
-      213: -2202977982089888691
-    second: hollowking_cast_13
   externalObjects: {}
   serializedVersion: 13
   mipmaps:
@@ -159,8 +147,8 @@ TextureImporter:
         serializedVersion: 2
         x: 0
         y: 0
-        width: 232
-        height: 256
+        width: 184
+        height: 240
       alignment: 9
       pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -169,8 +157,8 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: c9e27694c2bca5480800000000000000
-      internalID: -8909585521728606564
+      spriteID: 1f07134e8749dc4e0800000000000000
+      internalID: -1959747015890865935
       vertices: []
       indices: 
       edges: []
@@ -179,10 +167,10 @@ TextureImporter:
       name: hollowking_cast_1
       rect:
         serializedVersion: 2
-        x: 232
+        x: 184
         y: 0
-        width: 232
-        height: 256
+        width: 184
+        height: 240
       alignment: 9
       pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -191,8 +179,8 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: f39ada4d2724063b0800000000000000
-      internalID: -5521340082194372289
+      spriteID: 7ff6b9ee0ef9b2f70800000000000000
+      internalID: 9163593655240060919
       vertices: []
       indices: 
       edges: []
@@ -201,10 +189,10 @@ TextureImporter:
       name: hollowking_cast_2
       rect:
         serializedVersion: 2
-        x: 464
+        x: 368
         y: 0
-        width: 232
-        height: 256
+        width: 184
+        height: 240
       alignment: 9
       pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -213,8 +201,8 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: afbcd494f9f412580800000000000000
-      internalID: -8853707846885454854
+      spriteID: f980eeeff5585f360800000000000000
+      internalID: 7202809826394376351
       vertices: []
       indices: 
       edges: []
@@ -223,10 +211,10 @@ TextureImporter:
       name: hollowking_cast_3
       rect:
         serializedVersion: 2
-        x: 696
+        x: 552
         y: 0
-        width: 232
-        height: 256
+        width: 184
+        height: 240
       alignment: 9
       pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -235,8 +223,8 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: ff7c77d39c255bad0800000000000000
-      internalID: -2687150578383468545
+      spriteID: e9b25cfb04a9df690800000000000000
+      internalID: -7566722196026610786
       vertices: []
       indices: 
       edges: []
@@ -245,10 +233,10 @@ TextureImporter:
       name: hollowking_cast_4
       rect:
         serializedVersion: 2
-        x: 928
+        x: 736
         y: 0
-        width: 232
-        height: 256
+        width: 184
+        height: 240
       alignment: 9
       pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -257,8 +245,8 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: f1f0ff572af65e300800000000000000
-      internalID: 280753295335558943
+      spriteID: e8edc324497a07340800000000000000
+      internalID: 4859568253141048974
       vertices: []
       indices: 
       edges: []
@@ -267,10 +255,10 @@ TextureImporter:
       name: hollowking_cast_5
       rect:
         serializedVersion: 2
-        x: 1160
+        x: 920
         y: 0
-        width: 232
-        height: 256
+        width: 184
+        height: 240
       alignment: 9
       pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -279,8 +267,8 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: 352de1b4848ab1180800000000000000
-      internalID: -9143529589994237357
+      spriteID: acad9ab2b22059ec0800000000000000
+      internalID: -3560937545927107894
       vertices: []
       indices: 
       edges: []
@@ -289,10 +277,10 @@ TextureImporter:
       name: hollowking_cast_6
       rect:
         serializedVersion: 2
-        x: 1392
+        x: 1104
         y: 0
-        width: 232
-        height: 256
+        width: 184
+        height: 240
       alignment: 9
       pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -301,8 +289,8 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: 3b5e324c18fdf2e30800000000000000
-      internalID: 4481045902691394995
+      spriteID: ef6894b2b0eb87320800000000000000
+      internalID: 2556001743712913150
       vertices: []
       indices: 
       edges: []
@@ -311,10 +299,10 @@ TextureImporter:
       name: hollowking_cast_7
       rect:
         serializedVersion: 2
-        x: 1624
+        x: 1288
         y: 0
-        width: 232
-        height: 256
+        width: 184
+        height: 240
       alignment: 9
       pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -323,8 +311,8 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: 0c2279d1e0cf2a870800000000000000
-      internalID: 8692787368334664384
+      spriteID: 1bf4f441ebcd569d0800000000000000
+      internalID: -2781574485888774223
       vertices: []
       indices: 
       edges: []
@@ -333,10 +321,10 @@ TextureImporter:
       name: hollowking_cast_8
       rect:
         serializedVersion: 2
-        x: 1856
+        x: 1472
         y: 0
-        width: 232
-        height: 256
+        width: 184
+        height: 240
       alignment: 9
       pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -345,8 +333,8 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: 60becf023b179ce40800000000000000
-      internalID: 5677193819443751686
+      spriteID: ae299e59bbeae31c0800000000000000
+      internalID: -4521984855136169238
       vertices: []
       indices: 
       edges: []
@@ -355,10 +343,10 @@ TextureImporter:
       name: hollowking_cast_9
       rect:
         serializedVersion: 2
-        x: 2088
+        x: 1656
         y: 0
-        width: 232
-        height: 256
+        width: 184
+        height: 240
       alignment: 9
       pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -367,96 +355,8 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: ce8ef157fd636abd0800000000000000
-      internalID: -2619345799898732308
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: hollowking_cast_10
-      rect:
-        serializedVersion: 2
-        x: 2320
-        y: 0
-        width: 232
-        height: 256
-      alignment: 9
-      pivot: {x: 0.5, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: -1
-      bones: []
-      spriteID: 0d4684dc0e4177bf0800000000000000
-      internalID: -326769492211768112
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: hollowking_cast_11
-      rect:
-        serializedVersion: 2
-        x: 2552
-        y: 0
-        width: 232
-        height: 256
-      alignment: 9
-      pivot: {x: 0.5, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: -1
-      bones: []
-      spriteID: e939de71c38331c90800000000000000
-      internalID: -7200349548484652130
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: hollowking_cast_12
-      rect:
-        serializedVersion: 2
-        x: 2784
-        y: 0
-        width: 232
-        height: 256
-      alignment: 9
-      pivot: {x: 0.5, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: -1
-      bones: []
-      spriteID: 93469321914f55110800000000000000
-      internalID: 1249172860182291513
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: hollowking_cast_13
-      rect:
-        serializedVersion: 2
-        x: 3016
-        y: 0
-        width: 232
-        height: 256
-      alignment: 9
-      pivot: {x: 0.5, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: -1
-      bones: []
-      spriteID: d4c768972337d61e0800000000000000
-      internalID: -2202977982089888691
+      spriteID: 01098f0aad3023080800000000000000
+      internalID: -9209294050480844784
       vertices: []
       indices: 
       edges: []
@@ -465,7 +365,7 @@ TextureImporter:
     customData: 
     physicsShape: []
     bones: []
-    spriteID: 608cc9e40fec6a6d903f50727707a2ec
+    spriteID: 68723151ca3fc18973678f5c6bdd1866
     internalID: 0
     vertices: []
     indices: 
@@ -475,20 +375,16 @@ TextureImporter:
     spriteCustomMetadata:
       entries: []
     nameFileIdTable:
-      hollowking_cast_0: -8909585521728606564
-      hollowking_cast_1: -5521340082194372289
-      hollowking_cast_10: -326769492211768112
-      hollowking_cast_11: -7200349548484652130
-      hollowking_cast_12: 1249172860182291513
-      hollowking_cast_13: -2202977982089888691
-      hollowking_cast_2: -8853707846885454854
-      hollowking_cast_3: -2687150578383468545
-      hollowking_cast_4: 280753295335558943
-      hollowking_cast_5: -9143529589994237357
-      hollowking_cast_6: 4481045902691394995
-      hollowking_cast_7: 8692787368334664384
-      hollowking_cast_8: 5677193819443751686
-      hollowking_cast_9: -2619345799898732308
+      hollowking_cast_0: -1959747015890865935
+      hollowking_cast_1: 9163593655240060919
+      hollowking_cast_2: 7202809826394376351
+      hollowking_cast_3: -7566722196026610786
+      hollowking_cast_4: 4859568253141048974
+      hollowking_cast_5: -3560937545927107894
+      hollowking_cast_6: 2556001743712913150
+      hollowking_cast_7: -2781574485888774223
+      hollowking_cast_8: -4521984855136169238
+      hollowking_cast_9: -9209294050480844784
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

@@ -1,9 +1,11 @@
 // Assets/Scripts/Boss/Arena/BossArena.cs
-// The Hollow Throne. Starts the fight when the player walks in, locks the gates,
-// switches on the phase-2 soul-fire grates, and opens everything when the boss dies.
-// Hook camera locking and music to the events below.
+// The Hollow Throne. Starts the fight when the player walks in (this object's trigger), closes the gates,
+// shows the health bar, hands the camera to BossCamera, turns on the phase-2 eruptions, and opens the exit
+// when he dies. If the player dies, the fight resets after a delay (ready for when the game has respawning).
+// To place the boss room in a level: move this whole object; everything inside moves with it.
 
 using System.Collections;
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Events;
 
@@ -11,114 +13,131 @@ using UnityEngine.Events;
 public class BossArena : MonoBehaviour
 {
     [SerializeField] private HollowKingBoss boss;
-    [SerializeField] private Transform throne;               // where he first rises
-    [SerializeField] private Transform[] appearPoints;       // where he can teleport to
+    [SerializeField] private Transform throne;               // his home point (centre of the floor)
+    [SerializeField] private Transform crown;                // high point above the open floor (fire barrage)
+    [SerializeField] private Transform[] appearPoints;       // where he likes to stand / hover
     [SerializeField] private ArenaGate entryGate;
     [SerializeField] private ArenaGate exitGate;
-    [SerializeField] private SoulFireGrate[] grates;
-    [SerializeField] private CrumblingPlatform[] crumblingPlatforms;
+    [SerializeField] private SoulEruptions eruptions;
     [SerializeField] private BossHealthBarUI healthBar;
+    [SerializeField] private BossCamera bossCamera;
     [SerializeField] private string playerTag = "Player";
-    [SerializeField] private float resetDelayAfterPlayerDeath = 2.5f;
+    [SerializeField] private float resetDelay = 2.5f;
+    [Header("Arena space (local to this object)")]
+    [SerializeField] private float minX = 2.5f;
+    [SerializeField] private float maxX = 43.5f;
+    [SerializeField] private float floorY = 2f;
+    [SerializeField] private float maxStandY = 16f;          // highest he goes
 
-    [Header("Hooks (camera lock, music...)")]
     public UnityEvent onFightStarted;
     public UnityEvent onBossDefeated;
     public UnityEvent onFightReset;
 
-    public Transform[] AppearPoints => appearPoints;
     public HollowKingBoss Boss => boss;
     public bool FightActive { get; private set; }
+    public IEnumerable<Transform> AppearPoints => appearPoints;
+    public BossCamera Cam => bossCamera;
+    public float MinX => transform.position.x + minX;
+    public float MaxX => transform.position.x + maxX;
+    public float FloorY => transform.position.y + floorY;
+    public float FloorStandY => FloorY + 0.5f;               // he hovers half a unit above the floor
+    public float MaxStandY => transform.position.y + maxStandY;
+    public Vector2 ThronePosition => throne != null ? (Vector2)throne.position : new Vector2((MinX + MaxX) * 0.5f, FloorStandY);
+    public Vector2 CrownPosition => crown != null ? (Vector2)crown.position : ThronePosition + Vector2.up * 9.5f;
 
-    private bool completed;
+    private Transform player;
     private Health playerHealth;
-
-    private void Reset() => GetComponent<Collider2D>().isTrigger = true;
+    private bool defeated;
 
     private void Awake()
     {
         GetComponent<Collider2D>().isTrigger = true;
-        if (boss != null) boss.gameObject.SetActive(false);
+    }
+
+    private void Start()
+    {
         if (entryGate != null) entryGate.SetOpen(true, true);
         if (exitGate != null) exitGate.SetOpen(false, true);
-        SetGrates(false);
+        if (healthBar != null) healthBar.Hide();
     }
 
     private void OnTriggerEnter2D(Collider2D other)
     {
-        if (FightActive || completed || boss == null) return;
-        Transform root = other.attachedRigidbody != null ? other.attachedRigidbody.transform : other.transform;
-        if (!root.CompareTag(playerTag)) return;
-        StartFight(root);
+        if (FightActive || defeated || boss == null) return;
+        GameObject who = other.attachedRigidbody != null ? other.attachedRigidbody.gameObject : other.gameObject;
+        if (!who.CompareTag(playerTag)) return;
+        StartFight(who.transform);
     }
 
-    private void StartFight(Transform player)
+    private void StartFight(Transform who)
     {
+        player = who;
         FightActive = true;
         if (entryGate != null) entryGate.SetOpen(false);
+        if (exitGate != null) exitGate.SetOpen(false);
+        if (healthBar != null) healthBar.Show(boss.Health);
+        if (bossCamera != null) bossCamera.Begin(player, boss.transform);
         playerHealth = player.GetComponent<Health>();
         if (playerHealth != null) playerHealth.onDied.AddListener(OnPlayerDied);
-        if (throne != null) boss.transform.position = throne.position;
-        boss.gameObject.SetActive(true);
         boss.StartFight(this, player);
-        if (healthBar != null) healthBar.Show(boss.Health);
-        onFightStarted.Invoke();
+        onFightStarted?.Invoke();
     }
 
     public void EnterPhase2()
     {
-        SetGrates(true);
+        if (eruptions != null && player != null) eruptions.Begin(player, boss);
         if (healthBar != null) healthBar.SetPhase2(true);
     }
 
     public void OnBossDefeated()
     {
+        defeated = true;
         FightActive = false;
-        completed = true;
-        SetGrates(false);
-        if (entryGate != null) entryGate.SetOpen(true);
+        if (eruptions != null) eruptions.Stop();
         if (exitGate != null) exitGate.SetOpen(true);
+        if (entryGate != null) entryGate.SetOpen(true);
+        if (bossCamera != null) bossCamera.End();
+        StopListening();
+        StartCoroutine(HideBarLater());
+        onBossDefeated?.Invoke();
+    }
+
+    private IEnumerator HideBarLater()
+    {
+        yield return new WaitForSeconds(2f);
         if (healthBar != null) healthBar.Hide();
-        Unsubscribe();
-        onBossDefeated.Invoke();
     }
 
     private void OnPlayerDied()
     {
-        if (FightActive) StartCoroutine(ResetAfterDelay());
+        if (!FightActive) return;
+        StartCoroutine(ResetLater());
     }
 
-    private IEnumerator ResetAfterDelay()
+    private IEnumerator ResetLater()
     {
-        yield return new WaitForSeconds(resetDelayAfterPlayerDeath);
+        yield return new WaitForSeconds(resetDelay);
         ResetArena();
     }
 
-    /// Puts the fight back to the start. The checkpoint/respawn system can call this too.
-    /// Keep the respawn point OUTSIDE the arena so walking back in starts the fight again.
+    /// Puts everything back to how it was before the fight (boss healed, gates open, hazards off).
     public void ResetArena()
     {
-        if (completed) return;
         FightActive = false;
-        Unsubscribe();
-        if (boss.gameObject.activeSelf) boss.ResetBoss();
-        boss.gameObject.SetActive(false);
-        SetGrates(false);
-        if (crumblingPlatforms != null)
-            foreach (CrumblingPlatform c in crumblingPlatforms) if (c != null) c.Restore();
-        if (entryGate != null) entryGate.SetOpen(true);
+        defeated = false;
+        StopListening();
+        if (boss != null) boss.ResetBoss();
+        if (eruptions != null) eruptions.Stop();
+        if (entryGate != null) entryGate.SetOpen(true, true);
+        if (exitGate != null) exitGate.SetOpen(false, true);
         if (healthBar != null) { healthBar.SetPhase2(false); healthBar.Hide(); }
-        onFightReset.Invoke();
+        if (bossCamera != null) bossCamera.End();
+        foreach (BossProjectile p in FindObjectsByType<BossProjectile>(FindObjectsSortMode.None)) if (p.gameObject.activeInHierarchy) Destroy(p.gameObject);
+        foreach (FloorWave w in FindObjectsByType<FloorWave>(FindObjectsSortMode.None)) if (w.gameObject.activeInHierarchy) Destroy(w.gameObject);
+        onFightReset?.Invoke();
     }
 
-    private void SetGrates(bool on)
-    {
-        if (grates == null) return;
-        for (int i = 0; i < grates.Length; i++)
-            if (grates[i] != null) grates[i].SetActive(on, i * 2.5f);   // staggered so both never erupt together
-    }
-
-    private void Unsubscribe()
+    private void StopListening()
     {
         if (playerHealth != null) playerHealth.onDied.RemoveListener(OnPlayerDied);
         playerHealth = null;

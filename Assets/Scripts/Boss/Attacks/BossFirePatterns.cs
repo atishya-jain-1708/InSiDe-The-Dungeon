@@ -1,69 +1,90 @@
 // Assets/Scripts/Boss/Attacks/BossFirePatterns.cs
-// Phase-2 bullet patterns fired from his orb: a ring burst, aimed volleys, or a spiral.
+// Phase 2 only. He rises to the crown point above the open floor. TELL: staff raised overhead, crown ablaze
+// (held). ATTACK: one of three bullet patterns (ring / aimed volleys / spiral) while he channels.
+// RECOVERY: staff comes down, a pause up high (reach him with the fireball, or wait).
 
 using System.Collections;
 using UnityEngine;
 
-public class BossFirePatterns : MonoBehaviour
+public class BossFirePatterns : BossMove
 {
-    [SerializeField] private BossProjectile fireballTemplate;                // hidden scene object
-    [SerializeField] private Vector2 originPoint = new Vector2(-2.0f, 6.9f); // the orb above his claw (left-facing art)
+    [SerializeField] private BossProjectile fireballTemplate;   // inactive template in the scene
 
-    public IEnumerator Run(HollowKingBoss boss, Transform player)
+    private Coroutine pattern;
+
+    public override bool Usable(HollowKingBoss boss) => boss.Phase >= 2 && boss.Arena != null;
+
+    public override IEnumerator Run(HollowKingBoss boss)
     {
-        if (fireballTemplate == null) yield break;
-        HollowKingConfig cfg = boss.Config;
-        if (player != null) boss.Anim.Face(player.position);
-        boss.Anim.Play("Cast");
-        yield return new WaitForSeconds(cfg.castReleaseTime);
-
-        switch (Random.Range(0, 3))
+        HollowKingConfig c = boss.Config;
+        yield return boss.Reposition(boss.Arena.CrownPosition);
+        boss.FacePlayer();
+        int kind = Random.Range(0, 3);
+        pattern = null;
+        yield return boss.Anim.PlayAndWait("FireWindup", e =>
         {
-            case 0: Radial(boss, cfg, Random.Range(0f, 360f)); break;
-            case 1: yield return Volleys(boss, player, cfg); break;
-            default: yield return Spiral(boss, cfg); break;
-        }
-
-        yield return new WaitForSeconds(0.3f);
+            if (e == "release") pattern = StartCoroutine(Pattern(boss, kind));
+        });
+        boss.Anim.Play("FireChannel");
+        while (pattern != null) yield return null;
+        yield return boss.Anim.PlayAndWait("FireRecover");
         boss.Anim.PlayIdle();
+        yield return new WaitForSeconds(c.fireRecovery);
     }
 
-    private Vector3 Origin(HollowKingBoss boss) => boss.Anim.Point(originPoint);
-
-    private void Radial(HollowKingBoss boss, HollowKingConfig cfg, float offset)
+    public override void Cancel()
     {
-        for (int i = 0; i < cfg.radialCount; i++)
-            Shoot(Origin(boss), Quaternion.Euler(0f, 0f, offset + i * 360f / cfg.radialCount) * Vector2.right, cfg);
+        StopAllCoroutines();
+        pattern = null;
     }
 
-    private IEnumerator Volleys(HollowKingBoss boss, Transform player, HollowKingConfig cfg)
+    private IEnumerator Pattern(HollowKingBoss boss, int kind)
     {
-        for (int v = 0; v < cfg.volleys; v++)
+        HollowKingConfig c = boss.Config;
+        if (kind == 0)                                   // two staggered rings
         {
-            Vector3 o = Origin(boss);
-            Vector2 aim = player != null ? (Vector2)(player.position + Vector3.up * 0.7f - o) : Vector2.down;
-            float start = -cfg.volleySpread * (cfg.volleyCount - 1) / 2f;
-            for (int i = 0; i < cfg.volleyCount; i++)
-                Shoot(o, Quaternion.Euler(0f, 0f, start + i * cfg.volleySpread) * aim, cfg);
-            yield return new WaitForSeconds(cfg.volleyInterval);
+            for (int ring = 0; ring < 2; ring++)
+            {
+                float offset = ring * 180f / Mathf.Max(1, c.radialCount);
+                for (int i = 0; i < c.radialCount; i++)
+                    Shoot(boss, Quaternion.Euler(0f, 0f, offset + i * 360f / c.radialCount) * Vector2.right);
+                boss.Motor.Squash(1.08f, 0.94f);
+                yield return new WaitForSeconds(0.55f);
+            }
         }
-    }
-
-    private IEnumerator Spiral(HollowKingBoss boss, HollowKingConfig cfg)
-    {
-        float a = Random.Range(0f, 360f);
-        for (int i = 0; i < cfg.spiralShots; i++)
+        else if (kind == 1)                              // aimed volleys with gaps
         {
-            Shoot(Origin(boss), Quaternion.Euler(0f, 0f, a) * Vector2.right, cfg);
-            a += cfg.spiralStep;
-            yield return new WaitForSeconds(cfg.spiralInterval);
+            for (int v = 0; v < c.volleys; v++)
+            {
+                if (boss.Player == null) break;
+                Vector2 aim = ((Vector2)boss.Player.position + Vector2.up * 0.7f - Origin(boss)).normalized;
+                for (int i = 0; i < c.volleyCount; i++)
+                    Shoot(boss, Quaternion.Euler(0f, 0f, (i - (c.volleyCount - 1) * 0.5f) * c.volleySpread) * aim);
+                boss.Motor.Recoil(-aim, 0.1f);
+                yield return new WaitForSeconds(c.volleyInterval);
+            }
         }
+        else                                             // slow spiral
+        {
+            float a = Random.Range(0f, 360f);
+            for (int i = 0; i < c.spiralShots; i++)
+            {
+                Shoot(boss, Quaternion.Euler(0f, 0f, a) * Vector2.right);
+                a += c.spiralStep;
+                yield return new WaitForSeconds(c.spiralInterval);
+            }
+        }
+        yield return new WaitForSeconds(0.2f);
+        pattern = null;
     }
 
-    private void Shoot(Vector3 origin, Vector2 dir, HollowKingConfig cfg)
+    private Vector2 Origin(HollowKingBoss boss) => boss.Anim.Point(boss.Anim.Set.fireOrigin);
+
+    private void Shoot(HollowKingBoss boss, Vector2 dir)
     {
-        BossProjectile p = Instantiate(fireballTemplate, origin, Quaternion.identity);
-        p.gameObject.SetActive(true);
-        p.Launch(dir, cfg.fireballSpeed, cfg.fireballDamage);
+        if (fireballTemplate == null) return;
+        BossProjectile f = Instantiate(fireballTemplate, Origin(boss), Quaternion.identity);
+        f.gameObject.SetActive(true);
+        f.Launch(dir, boss.Config.fireballSpeed, boss.Config.fireballDamage);
     }
 }

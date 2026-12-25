@@ -3,52 +3,52 @@ guid: fbb3f62b38a7205f9bc1a9f55dec4d4c
 TextureImporter:
   internalIDToNameTable:
   - first:
-      213: -8322967078475436756
+      213: -1681408459967528523
     second: hollowking_summon_0
   - first:
-      213: -3475211244702191356
+      213: -6717195439231653201
     second: hollowking_summon_1
   - first:
-      213: 7075210446324681967
+      213: 2111014822174747370
     second: hollowking_summon_2
   - first:
-      213: 9212904604315880544
+      213: -639808235056760996
     second: hollowking_summon_3
   - first:
-      213: 6253280456205586334
+      213: 7011598193254086895
     second: hollowking_summon_4
   - first:
-      213: -2511333122943893120
+      213: -6574432225314295158
     second: hollowking_summon_5
   - first:
-      213: -3630943311822248843
+      213: 4102691001823016612
     second: hollowking_summon_6
   - first:
-      213: -6661764872608665654
+      213: 870445996625877598
     second: hollowking_summon_7
   - first:
-      213: 9089946703699622812
+      213: -7748157632221570261
     second: hollowking_summon_8
   - first:
-      213: -837074306528088627
+      213: 2377670802055938687
     second: hollowking_summon_9
   - first:
-      213: 5487186337513284475
+      213: 6150156482177539689
     second: hollowking_summon_10
   - first:
-      213: 4198769155170078392
+      213: -3502737425742259172
     second: hollowking_summon_11
   - first:
-      213: -7678628442830777452
+      213: 2099186565453192993
     second: hollowking_summon_12
   - first:
-      213: -801922950500707827
+      213: 7578416068924576511
     second: hollowking_summon_13
   - first:
-      213: -917002560705040638
+      213: 6897733209023282048
     second: hollowking_summon_14
   - first:
-      213: -6830578026394695308
+      213: -3049252212817468036
     second: hollowking_summon_15
   externalObjects: {}
   serializedVersion: 13
@@ -165,8 +165,8 @@ TextureImporter:
         serializedVersion: 2
         x: 0
         y: 0
-        width: 232
-        height: 256
+        width: 184
+        height: 240
       alignment: 9
       pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -175,8 +175,8 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: c2d63320a81ee7c80800000000000000
-      internalID: -8322967078475436756
+      spriteID: 5b18c450aef6aa8e0800000000000000
+      internalID: -1681408459967528523
       vertices: []
       indices: 
       edges: []
@@ -185,10 +185,10 @@ TextureImporter:
       name: hollowking_summon_1
       rect:
         serializedVersion: 2
-        x: 232
+        x: 184
         y: 0
-        width: 232
-        height: 256
+        width: 184
+        height: 240
       alignment: 9
       pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -197,8 +197,8 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: 401351019c195cfc0800000000000000
-      internalID: -3475211244702191356
+      spriteID: faa29b5565ab7c2a0800000000000000
+      internalID: -6717195439231653201
       vertices: []
       indices: 
       edges: []
@@ -207,10 +207,10 @@ TextureImporter:
       name: hollowking_summon_2
       rect:
         serializedVersion: 2
-        x: 464
+        x: 368
         y: 0
-        width: 232
-        height: 256
+        width: 184
+        height: 240
       alignment: 9
       pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -219,8 +219,8 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: fecc0543a62303260800000000000000
-      internalID: 7075210446324681967
+      spriteID: aea6f4fcbc4db4d10800000000000000
+      internalID: 2111014822174747370
       vertices: []
       indices: 
       edges: []
@@ -229,10 +229,10 @@ TextureImporter:
       name: hollowking_summon_3
       rect:
         serializedVersion: 2
-        x: 696
+        x: 552
         y: 0
-        width: 232
-        height: 256
+        width: 184
+        height: 240
       alignment: 9
       pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -241,8 +241,8 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: 06c0fc1fcefcadf70800000000000000
-      internalID: 9212904604315880544
+      spriteID: c577211dcc1fe17f0800000000000000
+      internalID: -639808235056760996
       vertices: []
       indices: 
       edges: []
@@ -251,10 +251,10 @@ TextureImporter:
       name: hollowking_summon_4
       rect:
         serializedVersion: 2
-        x: 928
+        x: 736
         y: 0
-        width: 232
-        height: 256
+        width: 184
+        height: 240
       alignment: 9
       pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -263,8 +263,8 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: e9fc601917d18c650800000000000000
-      internalID: 6253280456205586334
+      spriteID: fe83ea068633e4160800000000000000
+      internalID: 7011598193254086895
       vertices: []
       indices: 
       edges: []
@@ -273,10 +273,10 @@ TextureImporter:
       name: hollowking_summon_5
       rect:
         serializedVersion: 2
-        x: 1160
+        x: 920
         y: 0
-        width: 232
-        height: 256
+        width: 184
+        height: 240
       alignment: 9
       pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -285,8 +285,8 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: 081c14e84d3f52dd0800000000000000
-      internalID: -2511333122943893120
+      spriteID: a82b24259bce2c4a0800000000000000
+      internalID: -6574432225314295158
       vertices: []
       indices: 
       edges: []
@@ -295,10 +295,10 @@ TextureImporter:
       name: hollowking_summon_6
       rect:
         serializedVersion: 2
-        x: 1392
+        x: 1104
         y: 0
-        width: 232
-        height: 256
+        width: 184
+        height: 240
       alignment: 9
       pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -307,8 +307,8 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: 5742143ab4c4c9dc0800000000000000
-      internalID: -3630943311822248843
+      spriteID: 4a63adaaabfafe830800000000000000
+      internalID: 4102691001823016612
       vertices: []
       indices: 
       edges: []
@@ -317,10 +317,10 @@ TextureImporter:
       name: hollowking_summon_7
       rect:
         serializedVersion: 2
-        x: 1624
+        x: 1288
         y: 0
-        width: 232
-        height: 256
+        width: 184
+        height: 240
       alignment: 9
       pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -329,8 +329,8 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: acf2cf6d428ac83a0800000000000000
-      internalID: -6661764872608665654
+      spriteID: e5adb09a502741c00800000000000000
+      internalID: 870445996625877598
       vertices: []
       indices: 
       edges: []
@@ -339,10 +339,10 @@ TextureImporter:
       name: hollowking_summon_8
       rect:
         serializedVersion: 2
-        x: 1856
+        x: 1472
         y: 0
-        width: 232
-        height: 256
+        width: 184
+        height: 240
       alignment: 9
       pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -351,8 +351,8 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: c9bbf3dcd5af52e70800000000000000
-      internalID: 9089946703699622812
+      spriteID: b2b93bb5fa3097490800000000000000
+      internalID: -7748157632221570261
       vertices: []
       indices: 
       edges: []
@@ -361,10 +361,10 @@ TextureImporter:
       name: hollowking_summon_9
       rect:
         serializedVersion: 2
-        x: 2088
+        x: 1656
         y: 0
-        width: 232
-        height: 256
+        width: 184
+        height: 240
       alignment: 9
       pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -373,8 +373,8 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: dcd69cc6a5d1264f0800000000000000
-      internalID: -837074306528088627
+      spriteID: f72cc5d3ffe2ff020800000000000000
+      internalID: 2377670802055938687
       vertices: []
       indices: 
       edges: []
@@ -383,10 +383,10 @@ TextureImporter:
       name: hollowking_summon_10
       rect:
         serializedVersion: 2
-        x: 2320
+        x: 1840
         y: 0
-        width: 232
-        height: 256
+        width: 184
+        height: 240
       alignment: 9
       pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -395,8 +395,8 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: b732bdfc6e6662c40800000000000000
-      internalID: 5487186337513284475
+      spriteID: 96e12415cbeb95550800000000000000
+      internalID: 6150156482177539689
       vertices: []
       indices: 
       edges: []
@@ -405,10 +405,10 @@ TextureImporter:
       name: hollowking_summon_11
       rect:
         serializedVersion: 2
-        x: 2552
+        x: 2024
         y: 0
-        width: 232
-        height: 256
+        width: 184
+        height: 240
       alignment: 9
       pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -417,8 +417,8 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: 8be87c3fc46054a30800000000000000
-      internalID: 4198769155170078392
+      spriteID: c1c9a2d9ed6c36fc0800000000000000
+      internalID: -3502737425742259172
       vertices: []
       indices: 
       edges: []
@@ -427,10 +427,10 @@ TextureImporter:
       name: hollowking_summon_12
       rect:
         serializedVersion: 2
-        x: 2784
+        x: 2208
         y: 0
-        width: 232
-        height: 256
+        width: 184
+        height: 240
       alignment: 9
       pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -439,8 +439,8 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: 4935cd64d18007590800000000000000
-      internalID: -7678628442830777452
+      spriteID: 12f1c1f2f0fc12d10800000000000000
+      internalID: 2099186565453192993
       vertices: []
       indices: 
       edges: []
@@ -449,10 +449,10 @@ TextureImporter:
       name: hollowking_summon_13
       rect:
         serializedVersion: 2
-        x: 3016
+        x: 2392
         y: 0
-        width: 232
-        height: 256
+        width: 184
+        height: 240
       alignment: 9
       pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -461,8 +461,8 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: d021c26435ffed4f0800000000000000
-      internalID: -801922950500707827
+      spriteID: ff29c543341fb2960800000000000000
+      internalID: 7578416068924576511
       vertices: []
       indices: 
       edges: []
@@ -471,10 +471,10 @@ TextureImporter:
       name: hollowking_summon_14
       rect:
         serializedVersion: 2
-        x: 3248
+        x: 2576
         y: 0
-        width: 232
-        height: 256
+        width: 184
+        height: 240
       alignment: 9
       pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -483,8 +483,8 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: 20f6d0f87072643f0800000000000000
-      internalID: -917002560705040638
+      spriteID: 08b7f3fcecba9bf50800000000000000
+      internalID: 6897733209023282048
       vertices: []
       indices: 
       edges: []
@@ -493,10 +493,10 @@ TextureImporter:
       name: hollowking_summon_15
       rect:
         serializedVersion: 2
-        x: 3480
+        x: 2760
         y: 0
-        width: 232
-        height: 256
+        width: 184
+        height: 240
       alignment: 9
       pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -505,8 +505,8 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: 479c7269979e431a0800000000000000
-      internalID: -6830578026394695308
+      spriteID: c75e070a441eea5d0800000000000000
+      internalID: -3049252212817468036
       vertices: []
       indices: 
       edges: []
@@ -515,7 +515,7 @@ TextureImporter:
     customData: 
     physicsShape: []
     bones: []
-    spriteID: b55654c05667a8fee441059a1ab21528
+    spriteID: e62d08e9ed2f4c7d62bade0baaac95fd
     internalID: 0
     vertices: []
     indices: 
@@ -525,22 +525,22 @@ TextureImporter:
     spriteCustomMetadata:
       entries: []
     nameFileIdTable:
-      hollowking_summon_0: -8322967078475436756
-      hollowking_summon_1: -3475211244702191356
-      hollowking_summon_10: 5487186337513284475
-      hollowking_summon_11: 4198769155170078392
-      hollowking_summon_12: -7678628442830777452
-      hollowking_summon_13: -801922950500707827
-      hollowking_summon_14: -917002560705040638
-      hollowking_summon_15: -6830578026394695308
-      hollowking_summon_2: 7075210446324681967
-      hollowking_summon_3: 9212904604315880544
-      hollowking_summon_4: 6253280456205586334
-      hollowking_summon_5: -2511333122943893120
-      hollowking_summon_6: -3630943311822248843
-      hollowking_summon_7: -6661764872608665654
-      hollowking_summon_8: 9089946703699622812
-      hollowking_summon_9: -837074306528088627
+      hollowking_summon_0: -1681408459967528523
+      hollowking_summon_1: -6717195439231653201
+      hollowking_summon_10: 6150156482177539689
+      hollowking_summon_11: -3502737425742259172
+      hollowking_summon_12: 2099186565453192993
+      hollowking_summon_13: 7578416068924576511
+      hollowking_summon_14: 6897733209023282048
+      hollowking_summon_15: -3049252212817468036
+      hollowking_summon_2: 2111014822174747370
+      hollowking_summon_3: -639808235056760996
+      hollowking_summon_4: 7011598193254086895
+      hollowking_summon_5: -6574432225314295158
+      hollowking_summon_6: 4102691001823016612
+      hollowking_summon_7: 870445996625877598
+      hollowking_summon_8: -7748157632221570261
+      hollowking_summon_9: 2377670802055938687
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

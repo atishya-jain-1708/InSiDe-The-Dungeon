@@ -3,16 +3,16 @@ guid: 9239e4be3d131b291caa52ef23974509
 TextureImporter:
   internalIDToNameTable:
   - first:
-      213: 1200760260712878554
+      213: -3532865755895779430
     second: fx_boss_fireball_0
   - first:
-      213: -2986517117399629966
+      213: -8772110309579774506
     second: fx_boss_fireball_1
   - first:
-      213: 4154418201588601843
+      213: -5107547937837988005
     second: fx_boss_fireball_2
   - first:
-      213: 742330594598052609
+      213: 203765960050710702
     second: fx_boss_fireball_3
   externalObjects: {}
   serializedVersion: 13
@@ -139,8 +139,8 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: ad152306815f9a010800000000000000
-      internalID: 1200760260712878554
+      spriteID: a9fa0bc105db8fec0800000000000000
+      internalID: -3532865755895779430
       vertices: []
       indices: 
       edges: []
@@ -161,8 +161,8 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: 27f75c54182cd86d0800000000000000
-      internalID: -2986517117399629966
+      spriteID: 6d5a4fa6624334680800000000000000
+      internalID: -8772110309579774506
       vertices: []
       indices: 
       edges: []
@@ -183,8 +183,8 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: 3f31b12e75577a930800000000000000
-      internalID: 4154418201588601843
+      spriteID: b5743e326385e19b0800000000000000
+      internalID: -5107547937837988005
       vertices: []
       indices: 
       edges: []
@@ -205,8 +205,8 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: 103ebe42eb94d4a00800000000000000
-      internalID: 742330594598052609
+      spriteID: ea89322af0ce3d200800000000000000
+      internalID: 203765960050710702
       vertices: []
       indices: 
       edges: []
@@ -215,7 +215,7 @@ TextureImporter:
     customData: 
     physicsShape: []
     bones: []
-    spriteID: ebc003e9bc451d47b88da715079c59b2
+    spriteID: 9fa4c1f56d6d16b4caaffaef72db76e2
     internalID: 0
     vertices: []
     indices: 
@@ -225,10 +225,10 @@ TextureImporter:
     spriteCustomMetadata:
       entries: []
     nameFileIdTable:
-      fx_boss_fireball_0: 1200760260712878554
-      fx_boss_fireball_1: -2986517117399629966
-      fx_boss_fireball_2: 4154418201588601843
-      fx_boss_fireball_3: 742330594598052609
+      fx_boss_fireball_0: -3532865755895779430
+      fx_boss_fireball_1: -8772110309579774506
+      fx_boss_fireball_2: -5107547937837988005
+      fx_boss_fireball_3: 203765960050710702
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

@@ -1,41 +1,45 @@
 // Assets/Scripts/Boss/Attacks/BossSoulOrbAttack.cs
-// Main attack: raises a soul orb and hurls it at the player; it homes in for a moment.
-// In phase 2 he throws a fan of orbs (only the middle one homes).
+// TELL: he draws his hand back and the orb swells (held pose). ATTACK: on the "release" frame the orb flies,
+// homing for a moment (phase 2: a fan of 3, only the middle one homes). RECOVERY: arm extended, a short pause.
 
 using System.Collections;
 using UnityEngine;
 
-public class BossSoulOrbAttack : MonoBehaviour
+public class BossSoulOrbAttack : BossMove
 {
-    [SerializeField] private BossProjectile orbTemplate;                      // hidden scene object
-    [SerializeField] private Vector2 releasePoint = new Vector2(-3.2f, 5.0f); // where the orb leaves his claw (left-facing art)
+    [SerializeField] private BossProjectile orbTemplate;    // inactive template in the scene
 
-    public IEnumerator Run(HollowKingBoss boss, Transform player)
+    public override IEnumerator Run(HollowKingBoss boss)
     {
-        HollowKingConfig cfg = boss.Config;
-        if (player != null) boss.Anim.Face(player.position);
-        boss.Anim.Play("Cast");
-        yield return new WaitForSeconds(cfg.castReleaseTime);
-
-        if (orbTemplate != null)
+        HollowKingConfig c = boss.Config;
+        if (boss.Player != null)
         {
-            Vector3 origin = boss.Anim.Point(releasePoint);
-            Vector2 aim = player != null
-                ? (Vector2)(player.position + Vector3.up * 0.7f - origin)
-                : (boss.Anim.FacingRight ? Vector2.right : Vector2.left);
-            int n = boss.Phase >= 2 ? Mathf.Max(1, cfg.phase2OrbCount) : 1;
-            float start = -cfg.phase2OrbSpread * (n - 1) / 2f;
-            for (int i = 0; i < n; i++)
-            {
-                Vector2 dir = Quaternion.Euler(0f, 0f, start + i * cfg.phase2OrbSpread) * aim;
-                BossProjectile orb = Instantiate(orbTemplate, origin, Quaternion.identity);
-                orb.gameObject.SetActive(true);
-                bool homes = i == n / 2;
-                orb.Launch(dir, cfg.orbSpeed, cfg.orbDamage, homes ? player : null, homes ? cfg.orbHomingTime : 0f, cfg.orbTurnRate);
-            }
+            float d = Vector2.Distance(boss.transform.position, boss.Player.position);
+            if (d < c.nearMin || d > c.NearMax(boss.Phase)) yield return boss.Reposition();
         }
-
-        yield return new WaitForSeconds(Mathf.Max(0f, cfg.castTotalTime - cfg.castReleaseTime));
+        boss.FacePlayer();
+        yield return boss.Anim.PlayAndWait("Cast", e => { if (e == "release") Fire(boss); });
         boss.Anim.PlayIdle();
+        yield return new WaitForSeconds(c.orbRecovery);
+    }
+
+    private void Fire(HollowKingBoss boss)
+    {
+        if (orbTemplate == null || boss.Player == null) return;
+        HollowKingConfig c = boss.Config;
+        Vector2 from = boss.Anim.Point(boss.Anim.Set.orbRelease);
+        Vector2 aim = ((Vector2)boss.Player.position + Vector2.up * 0.7f - from).normalized;
+        int n = boss.Phase >= 2 ? Mathf.Max(1, c.phase2OrbCount) : 1;
+        for (int i = 0; i < n; i++)
+        {
+            float angle = (i - (n - 1) * 0.5f) * c.phase2OrbSpread;
+            Vector2 dir = Quaternion.Euler(0f, 0f, angle) * aim;
+            BossProjectile orb = Instantiate(orbTemplate, from, Quaternion.identity);
+            orb.gameObject.SetActive(true);
+            bool homes = i == n / 2;
+            orb.Launch(dir, c.orbSpeed, c.orbDamage, homes ? boss.Player : null, homes ? c.orbHomingTime : 0f, c.orbTurnRate);
+        }
+        boss.Motor.Recoil(-aim, 0.15f);
+        boss.Motor.Lean(boss.Anim.FacingRight ? -4f : 4f);
     }
 }

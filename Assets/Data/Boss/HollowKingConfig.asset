@@ -13,40 +13,77 @@ MonoBehaviour:
   m_Name: HollowKingConfig
   m_EditorClassIdentifier: Assembly-CSharp::HollowKingConfig
   phase2At: 0.5
-  introDelay: 1.2
-  restPhase1: 1.3
-  restPhase2: 0.8
-  teleportChance: 0.7
-  teleportOutTime: 0.71
-  teleportInTime: 0.71
-  castReleaseTime: 0.58
-  castTotalTime: 1.17
-  summonSlamTime: 1
-  summonTotalTime: 1.45
-  transformFlashTime: 0.82
-  transformTotalTime: 1.82
-  deathTime: 2.2
-  minDistanceFromPlayer: 6
+  introDelay: 0.8
+  restPhase1: 0.6
+  restPhase2: 0.4
+  teleportChance: 0.3
+  nearMin: 5
+  nearMaxPhase1: 9
+  nearMaxPhase2: 12
+  glideSpeed: 7
   runeLeadTime: 0.35
+  phase1Opening:
+  - BossSoulOrbAttack
+  - BossGraveSlam
+  - BossSummoner
+  orbWeight1: 3
+  orbWeight2: 2
+  slamWeight1: 3
+  slamWeight2: 3
+  summonWeight1: 2
+  summonWeight2: 2
+  fireWeight1: 0
+  fireWeight2: 3
+  sweepWeight1: 0
+  sweepWeight2: 3
   orbSpeed: 7
   orbHomingTime: 1.1
-  orbTurnRate: 70
+  orbTurnRate: 7e+01
   orbDamage: 1
   phase2OrbCount: 3
   phase2OrbSpread: 18
+  orbRecovery: 0.5
   fireballSpeed: 8
   fireballDamage: 1
-  radialCount: 14
+  radialCount: 10
   volleys: 3
   volleyCount: 3
-  volleySpread: 14
-  volleyInterval: 0.35
-  spiralShots: 26
-  spiralStep: 21
-  spiralInterval: 0.07
+  volleySpread: 16
+  volleyInterval: 0.4
+  spiralShots: 16
+  spiralStep: 26
+  spiralInterval: 0.09
+  fireRecovery: 0.6
+  slamHeight: 7
+  slamRiseTime: 0.45
+  slamTrackTimePhase1: 0.7
+  slamTrackTimePhase2: 0.5
+  slamLockTime: 0.3
+  slamFallSpeed: 3e+01
+  slamCountPhase2: 2
+  slamWaveSpeed: 9
+  slamWaveDamage: 1
+  slamRecoverExtra: 0.25
+  sweepDistanceMin: 4
+  sweepDistanceMax: 8
+  sweepWaveSpeed: 11
+  sweepWaveDamage: 1
+  sweepRecovery: 0.5
   barrierRegenTime: 8
+  barrierStagger: 1
   maxAlive: 3
   perSummon: 2
   summonMinPlayerDistance: 6
   soulFlightTime: 0.9
   riseDelay: 0.9
+  eruptionInterval: 6
+  eruptionWarning: 1
+  eruptionBurn: 0.8
+  eruptionDamage: 1
+  eruptionsPerWave: 2
+  hitStop: 0.05
+  hitShake: 0.08
+  slamShake: 0.35
+  transformShake: 0.5
+  hoverAmplitude: 0.12
+  hoverPeriod: 2.2
